@@ -6,9 +6,8 @@
   <meta name="theme-color" content="#FFFFFF" />
   <title>이니가족 홈트레이닝</title>
 
-  <!-- Chart.js & QRCode.js CDN -->
+  <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <!-- Firebase Realtime Database (실시간 가족 동기화용) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -272,44 +271,80 @@
     .badge-warn { background: var(--warn-soft); color: var(--warn); }
     .badge-gray { background: #F1F5F9; color: var(--sub); }
 
-    /* ================= 홈 탭 (3단계 심플 동선) ================= */
-    .reward-hero {
+    /* ================= 홈 탭: 최상단 외식권 현황 카드 ================= */
+    .voucher-hero {
       background: #1E293B;
       color: #FFFFFF;
       border: none;
       padding: 22px 20px;
     }
-    .reward-top {
+    .voucher-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 12px;
     }
-    .reward-label {
-      font-size: 13px;
+    .voucher-label {
+      font-size: 14px;
       color: #CBD5E1;
-    }
-    .reward-name {
-      font-family: var(--font-title);
-      font-size: 24px;
       font-weight: 700;
-      letter-spacing: -0.3px;
-      line-height: 1.3;
-      margin-bottom: 18px;
     }
-    .reward-status-pill {
-      background: rgba(255, 255, 255, 0.14);
-      padding: 5px 11px;
-      border-radius: 999px;
+    .voucher-history-btn {
       font-size: 12px;
       font-weight: 700;
-      color: #FFFFFF;
-      white-space: nowrap;
+      color: #E2E8F0;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px 11px;
+      border-radius: 999px;
     }
-    .reward-status-pill.achieved {
+    .voucher-main-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .voucher-count-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .voucher-big-num {
+      font-size: 40px;
+      font-weight: 700;
+      color: #34D399;
+      line-height: 1;
+    }
+    .voucher-unit {
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .btn-use-voucher {
       background: #10B981;
       color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .btn-use-voucher:active { opacity: 0.88; }
+    .voucher-sub-box {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13px;
+      color: #E2E8F0;
+      line-height: 1.5;
+    }
+    .voucher-sub-box strong {
+      color: #FDE047;
+    }
+
+    /* 홈 탭: 이번 주 평일 진행 현황 카드 */
+    .week-progress-card {
+      padding: 18px 20px;
     }
     .progress-meta {
       display: flex;
@@ -317,40 +352,43 @@
       align-items: baseline;
       margin-bottom: 8px;
       font-size: 13px;
-      color: #CBD5E1;
+      color: var(--sub);
     }
     .progress-big-pct {
-      font-size: 30px;
+      font-size: 28px;
       font-weight: 700;
-      color: #FFFFFF;
+      color: var(--text);
       line-height: 1;
     }
     .progress-track {
       height: 12px;
-      background: rgba(255, 255, 255, 0.18);
+      background: #E2E8F0;
       border-radius: 999px;
       overflow: hidden;
-      position: relative;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .progress-fill {
       height: 100%;
       border-radius: 999px;
-      background: #34D399;
+      background: var(--primary);
       transition: width 0.4s ease;
     }
-    .progress-target-marker {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: #FDE047;
+    .progress-fill.perfect {
+      background: var(--success);
     }
-    .reward-foot {
+    .rule-chips {
       display: flex;
-      justify-content: flex-end;
-      font-size: 12px;
-      color: #CBD5E1;
+      flex-direction: column;
+      gap: 5px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13px;
+      color: var(--sub);
+    }
+    .rule-chips strong {
+      color: var(--text);
     }
 
     /* 핵심 액션 버튼 2개 */
@@ -390,102 +428,76 @@
     }
     .btn-secondary-lg:active { background: var(--primary-soft); }
 
-    /* 오늘 가족 현황 (심플 리스트) */
-    .family-list {
+    /* ================= 모달 (외식권 사용 / 내역) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 6000;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
     }
-    .member-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 15px;
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 85dvh;
+      overflow-y: auto;
       background: #FFFFFF;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
     }
-    .member-card.done {
-      border-color: #A7F3D0;
-      background: #F7FEFB;
-    }
-    .member-top {
+    .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 16px;
     }
-    .member-info {
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .modal-close {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--sub);
+      padding: 6px 12px;
+      background: #F1F5F9;
+      border-radius: 10px;
+    }
+    .history-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--sub);
+      margin: 14px 0 8px;
+    }
+    .history-item {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-    }
-    .avatar {
-      width: 40px;
-      height: 40px;
+      padding: 11px 12px;
       border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 21px;
-      flex-shrink: 0;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 14px;
     }
-    .member-name {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .streak-chip {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--warn-soft);
-      color: var(--warn);
-    }
-    .member-sub {
-      font-size: 13px;
+    .history-meta {
+      font-size: 12px;
       color: var(--sub);
       margin-top: 2px;
     }
-    .member-ex-chips {
+    .history-right {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .ex-chip {
-      font-size: 13px;
-      padding: 5px 10px;
-      border-radius: 8px;
-      background: #F1F5F9;
-      color: #334155;
-      font-weight: 500;
-    }
-    .ex-chip.done {
-      background: var(--success-soft);
-      color: var(--success);
-      font-weight: 700;
-    }
-    .ex-chip.miss {
-      background: var(--danger-soft);
-      color: var(--danger);
-      font-weight: 700;
-    }
-    .quick-rec-btn {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--primary);
-      padding: 8px 13px;
-      border-radius: 10px;
-      background: var(--primary-soft);
-      white-space: nowrap;
+      align-items: center;
+      gap: 8px;
       flex-shrink: 0;
-    }
-    .quick-rec-btn.done-btn {
-      background: #F1F5F9;
-      color: var(--sub);
     }
 
     /* ================= 30분 카운트다운 타이머 오버레이 ================= */
@@ -680,6 +692,13 @@
       background: #FFFFFF;
       color: var(--text);
     }
+    .weekend-notice {
+      text-align: center;
+      background: #F8FAFC;
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 16px;
+      padding: 28px 16px;
+    }
     .member-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -779,7 +798,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .reason-tag {
       padding: 8px 13px;
@@ -794,6 +813,25 @@
       background: var(--danger);
       border-color: var(--danger);
       color: #FFFFFF;
+    }
+    .excused-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFFFF;
+      border: 1px solid #FECACA;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .excused-check-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
     }
     .text-input {
       width: 100%;
@@ -820,7 +858,7 @@
     }
     .btn-save-full:active { opacity: 0.9; }
 
-    /* ================= 주간 계획 탭 ================= */
+    /* ================= 주간 계획 탭 (심플) ================= */
     .form-group {
       margin-bottom: 14px;
     }
@@ -958,22 +996,22 @@
       width: 100%;
     }
 
-    /* 연간 잔디 히트맵 */
+    /* 연간 잔디 히트맵 (평일 월~금 5행) */
     .heatmap-scroll {
       overflow-x: auto;
       padding-bottom: 6px;
     }
     .heatmap-grid {
       display: grid;
-      grid-template-rows: repeat(7, 11px);
+      grid-template-rows: repeat(5, 12px);
       grid-auto-flow: column;
-      grid-auto-columns: 11px;
+      grid-auto-columns: 12px;
       gap: 3px;
       width: max-content;
     }
     .hm-cell {
-      width: 11px;
-      height: 11px;
+      width: 12px;
+      height: 12px;
       border-radius: 3px;
       background: #EBEDF0;
     }
@@ -1013,23 +1051,7 @@
       border-radius: 999px;
     }
 
-    /* ================= 설정 & QR 탭 ================= */
-    .qr-preview-card {
-      text-align: center;
-      background: #F8FAFC;
-      border: 1.5px dashed #93C5FD;
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 14px;
-    }
-    #qrCanvasWrap {
-      display: inline-flex;
-      padding: 14px;
-      background: #FFFFFF;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      margin: 12px 0;
-    }
+    /* ================= 설정 탭 ================= */
     .setting-row {
       display: flex;
       gap: 8px;
@@ -1138,6 +1160,49 @@
     </div>
   </div>
 
+  <!-- ================= 외식권 사용(차감) 모달 ================= -->
+  <div class="modal-backdrop" id="voucherUseModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">🍽 외식권 사용(차감) 기록</div>
+        <button class="modal-close" onclick="closeModal('voucherUseModal')">닫기</button>
+      </div>
+      <div style="background:var(--primary-soft); color:var(--primary); padding:11px 14px; border-radius:12px; font-size:14px; font-weight:700; margin-bottom:14px;">
+        현재 사용 가능한 외식권: <span id="modalAvailCount">0</span>개
+      </div>
+      <div class="form-group">
+        <label class="form-label">사용할 외식권 수량</label>
+        <input type="number" class="text-input" id="useVoucherCount" min="1" value="1" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">사용 날짜</label>
+        <input type="date" class="text-input" id="useVoucherDate" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">외식 내용 / 장소</label>
+        <input type="text" class="text-input" id="useVoucherMemo" placeholder="예: 가족 삼겹살 외식, 초밥 먹기" />
+      </div>
+      <button class="btn-save-full" onclick="saveVoucherUsage()">외식권 차감 저장하기</button>
+    </div>
+  </div>
+
+  <!-- ================= 외식권 획득·사용 내역 모달 ================= -->
+  <div class="modal-backdrop" id="voucherHistoryModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">🧾 외식권 내역</div>
+        <button class="modal-close" onclick="closeModal('voucherHistoryModal')">닫기</button>
+      </div>
+      <div id="voucherHistorySummary" style="background:#F8FAFC; border:1px solid var(--border); padding:12px 14px; border-radius:12px; font-size:13px; color:var(--sub); margin-bottom:10px;"></div>
+
+      <div class="history-section-title">사용(차감) 내역</div>
+      <div id="voucherUsageList"></div>
+
+      <div class="history-section-title">주별 획득 내역 (다음 주 월요일부터 사용)</div>
+      <div id="voucherEarnedList"></div>
+    </div>
+  </div>
+
   <!-- ================= 30분 카운트다운 홈트 타이머 화면 ================= -->
   <div id="timerOverlay">
     <div class="timer-header">
@@ -1180,7 +1245,7 @@
         <div class="brand-icon">💪</div>
         <div>
           <div class="brand-title">이니가족 홈트레이닝</div>
-          <div class="brand-sub" id="headerDateLabel">매일 저녁 30분 홈트</div>
+          <div class="brand-sub" id="headerDateLabel">평일 저녁 30분 홈트 (토·일 롤러스케이트)</div>
         </div>
       </div>
       <div class="sync-pill local" id="syncStatusPill">
@@ -1189,49 +1254,55 @@
       </div>
     </header>
 
-    <!-- 1. 홈 탭 (3단계 심플 화면) -->
+    <!-- 1. 홈 탭 (외식권 최상단 + 평일 진행률 + 핵심 버튼 2개) -->
     <section id="tabHome" class="tab-view active">
-      <!-- ① 이번 주 가족 목표 카드 -->
-      <div class="card reward-hero">
-        <div class="reward-top">
-          <div class="reward-label" id="homeWeekRange">이번 주 가족 목표</div>
-          <div class="reward-status-pill" id="homeRewardStatus">도전 중</div>
+      <!-- ① 최상단: 현재 외식권 현황 -->
+      <div class="card voucher-hero">
+        <div class="voucher-top">
+          <div class="voucher-label">🍽 현재 사용 가능한 외식권</div>
+          <button class="voucher-history-btn" onclick="openVoucherHistoryModal()">내역 보기</button>
         </div>
 
-        <div class="reward-name" id="homeRewardTitle">주말 가족 외식 🍖</div>
+        <div class="voucher-main-row">
+          <div class="voucher-count-wrap">
+            <span class="voucher-big-num" id="homeVoucherAvail">0</span>
+            <span class="voucher-unit">개</span>
+          </div>
+          <button class="btn-use-voucher" onclick="openVoucherUseModal()">외식권 사용</button>
+        </div>
+
+        <div class="voucher-sub-box" id="homeVoucherNextNote">
+          이번 주 예상 획득: <strong>1개</strong> (다음 주 월요일부터 사용 가능)
+        </div>
+      </div>
+
+      <!-- ② 이번 주 평일(월~금) 진행 현황 -->
+      <div class="card week-progress-card">
+        <div class="card-head">
+          <div class="card-title" id="homeWeekRange">이번 주 평일 홈트 (월~금)</div>
+          <span class="badge badge-blue" id="homeWeekBadge">진행 중</span>
+        </div>
 
         <div class="progress-meta">
-          <div>
-            <span class="progress-big-pct" id="homeWeekPct">0%</span>
-            <span id="homeWeekDetail" style="display:none;"></span>
-          </div>
-          <div>달성 기준 <strong id="homeTargetRate" style="color:#FFFFFF;">80%</strong></div>
+          <span class="progress-big-pct" id="homeWeekPct">0%</span>
+          <span id="homeWeekSubText">월~금 평일 기준 (토·일 제외)</span>
         </div>
 
         <div class="progress-track">
           <div class="progress-fill" id="homeWeekFill" style="width:0%"></div>
-          <div class="progress-target-marker" id="homeTargetMarker" style="left:80%"></div>
         </div>
 
-        <div class="reward-foot">
-          <span id="homeTodayRateText" style="display:none;"></span>
-          <span id="homeDaysLeftText">이번 주 마감까지 0일</span>
+        <div class="rule-chips">
+          <div>• 매주 기본 지급: <strong>외식권 1개</strong></div>
+          <div>• 불가피한 사유 포함 달성: <strong>+1개 추가 (총 2개)</strong></div>
+          <div>• 못한 날 없이 전원 달성: <strong>+2개 추가 (총 3개)</strong></div>
         </div>
       </div>
 
-      <!-- ② 핵심 실행 버튼 -->
+      <!-- ③ 핵심 실행 버튼 2개 -->
       <div class="hero-actions">
         <button class="btn-primary-lg" onclick="openTimer()">⏱ 30분 홈트 시작</button>
         <button class="btn-secondary-lg" onclick="goRecordToday()">📝 오늘 운동 기록</button>
-      </div>
-
-      <!-- ③ 오늘 우리 가족 현황 -->
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">오늘 우리 가족</div>
-          <span class="badge badge-blue" id="homeTodayBadge">오늘</span>
-        </div>
-        <div class="family-list" id="homeFamilyList"></div>
       </div>
     </section>
 
@@ -1239,7 +1310,7 @@
     <section id="tabRecord" class="tab-view">
       <div class="card">
         <div class="card-head">
-          <div class="card-title">매일 운동 기록</div>
+          <div class="card-title">매일 운동 기록 (월~금)</div>
           <button class="badge badge-blue" onclick="setRecordDateToday()">오늘로 이동</button>
         </div>
 
@@ -1249,37 +1320,52 @@
           <button class="date-nav-btn" onclick="shiftRecordDate(1)">▶</button>
         </div>
 
-        <div class="member-tabs" id="recordMemberTabs"></div>
-
-        <div class="quick-all-row">
-          <button class="quick-all-btn" style="background:var(--success-soft); color:var(--success);" onclick="markAllExercises('done')">⭕ 전체 달성</button>
-          <button class="quick-all-btn" style="background:var(--danger-soft); color:var(--danger);" onclick="markAllExercises('miss')">❌ 전체 미달성</button>
+        <!-- 토·일요일 안내 -->
+        <div class="weekend-notice" id="recordWeekendNotice" style="display:none;">
+          <div style="font-size:38px; margin-bottom:10px;">🛼</div>
+          <div style="font-size:17px; font-weight:700; margin-bottom:6px;">주말은 롤러스케이트 타는 날!</div>
+          <div style="font-size:14px; color:var(--sub); margin-bottom:16px;">토요일·일요일은 홈트레이닝 제외일입니다.</div>
+          <button class="btn-outline" onclick="setRecordDateLatestWeekday()">최근 평일(금요일) 기록 보기</button>
         </div>
 
-        <div id="recordExerciseList"></div>
+        <!-- 평일 입력 영역 -->
+        <div id="recordWeekdayBody">
+          <div class="member-tabs" id="recordMemberTabs"></div>
 
-        <!-- 미달성 사유 입력 영역 -->
-        <div class="reason-box" id="missReasonBox" style="display:none;">
-          <div class="reason-title">미달성 사유를 선택해 주세요</div>
-          <div class="reason-tags" id="reasonTagsWrap"></div>
-          <input type="text" class="text-input" id="recordMemoInput" placeholder="간단한 메모 (예: 야근으로 늦게 귀가)" />
+          <div class="quick-all-row">
+            <button class="quick-all-btn" style="background:var(--success-soft); color:var(--success);" onclick="markAllExercises('done')">⭕ 전체 달성</button>
+            <button class="quick-all-btn" style="background:var(--danger-soft); color:var(--danger);" onclick="markAllExercises('miss')">❌ 전체 미달성</button>
+          </div>
+
+          <div id="recordExerciseList"></div>
+
+          <!-- 미달성 사유 입력 영역 -->
+          <div class="reason-box" id="missReasonBox" style="display:none;">
+            <div class="reason-title">미달성 사유를 선택해 주세요</div>
+            <div class="reason-tags" id="reasonTagsWrap"></div>
+            <label class="excused-check-row">
+              <input type="checkbox" id="recordExcusedCheck" checked />
+              <span>불가피한 사유로 인정 (외식권 추가 달성 포함)</span>
+            </label>
+            <input type="text" class="text-input" id="recordMemoInput" placeholder="간단한 메모 (예: 야근으로 늦게 귀가)" />
+          </div>
+
+          <div class="form-group" id="doneMemoBox" style="margin-top:12px;">
+            <label class="form-label">오늘의 한 줄 소감 (선택)</label>
+            <input type="text" class="text-input" id="recordDoneMemoInput" placeholder="예: 온 가족이 땀 흘리고 상쾌했다!" />
+          </div>
+
+          <button class="btn-save-full" onclick="saveDailyRecord()">오늘 기록 저장하기</button>
         </div>
-
-        <div class="form-group" id="doneMemoBox" style="margin-top:12px;">
-          <label class="form-label">오늘의 한 줄 소감 (선택)</label>
-          <input type="text" class="text-input" id="recordDoneMemoInput" placeholder="예: 온 가족이 땀 흘리고 상쾌했다!" />
-        </div>
-
-        <button class="btn-save-full" onclick="saveDailyRecord()">오늘 기록 저장하기</button>
       </div>
     </section>
 
-    <!-- 3. 주간 계획 탭 -->
+    <!-- 3. 주간 계획 탭 (심플) -->
     <section id="tabPlan" class="tab-view">
       <div class="card">
         <div class="card-head">
-          <div class="card-title">주간 보상 & 목표 기준</div>
-          <span class="badge badge-warn" id="planWeekLabel">이번 주</span>
+          <div class="card-title">주간 운동 계획 (월~금)</div>
+          <span class="badge badge-blue" id="planWeekLabel">이번 주</span>
         </div>
 
         <div class="period-nav-bar" style="margin-bottom:14px;">
@@ -1288,25 +1374,6 @@
           <button class="date-nav-btn" onclick="shiftPlanWeek(7)">▶</button>
         </div>
 
-        <div class="form-group">
-          <label class="form-label">이번 주 달성 시 가족 선물 / 보상</label>
-          <input type="text" class="text-input" id="planRewardInput" placeholder="예: 주말 가족 외식, 근교 가족 여행" />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">주간 보상 성공 기준 (가족 합산 달성률 %)</label>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <input type="range" id="planTargetRange" min="50" max="100" step="5" value="80" style="flex:1;"
-                   oninput="document.getElementById('planTargetVal').textContent=this.value+'%'" />
-            <strong id="planTargetVal" style="min-width:46px; text-align:right; color:var(--primary); font-size:17px;">80%</strong>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">가족별 일일 목표 운동</div>
-        </div>
         <div class="member-tabs" id="planMemberTabs"></div>
         <div style="display:grid; grid-template-columns:1.5fr 72px 58px 36px; gap:6px; font-size:12px; color:var(--sub); margin-bottom:6px; padding:0 4px;">
           <span>운동 종목</span>
@@ -1344,17 +1411,17 @@
         <div class="kpi-card">
           <div class="kpi-label">기간 평균 달성률</div>
           <div class="kpi-val" id="kpiRate">0%</div>
-          <div class="kpi-sub" id="kpiRateSub">기록 0건 기준</div>
+          <div class="kpi-sub" id="kpiRateSub">평일 기록 0건 기준</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">목표 달성 여부</div>
           <div class="kpi-val" id="kpiGoalStatus">-</div>
-          <div class="kpi-sub" id="kpiGoalSub">기준 80% 이상</div>
+          <div class="kpi-sub" id="kpiGoalSub">평일(월~금) 기준</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">달성 / 전체 종목</div>
           <div class="kpi-val" id="kpiItemCount">0 / 0</div>
-          <div class="kpi-sub">성공 종목 / 기록 종목</div>
+          <div class="kpi-sub" id="kpiExcusedSub">불가피한 사유 0건</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">누적 운동량 합계</div>
@@ -1366,18 +1433,18 @@
       <!-- 달성률 그래프 -->
       <div class="card">
         <div class="card-head">
-          <div class="card-title">기간별 목표 달성률</div>
-          <span class="badge badge-blue" id="chartTargetBadge">목표 80%</span>
+          <div class="card-title">기간별 목표 달성률 (토·일 제외)</div>
+          <span class="badge badge-blue" id="chartTargetBadge">평일 기준</span>
         </div>
         <div class="chart-wrap">
           <canvas id="statsChart"></canvas>
         </div>
       </div>
 
-      <!-- 연간 운동 잔디 -->
+      <!-- 연간 운동 잔디 (평일 월~금) -->
       <div class="card">
         <div class="card-head">
-          <div class="card-title">연간 운동 잔디 (<span id="heatmapYearLabel">2026</span>년)</div>
+          <div class="card-title">연간 평일 운동 잔디 (<span id="heatmapYearLabel">2026</span>년)</div>
         </div>
         <div class="heatmap-scroll">
           <div class="heatmap-grid" id="heatmapGrid"></div>
@@ -1403,29 +1470,8 @@
       </div>
     </section>
 
-    <!-- 5. 설정 및 거실 QR 탭 -->
+    <!-- 5. 설정 탭 (QR 내용 삭제) -->
     <section id="tabSettings" class="tab-view">
-      <!-- 거실 벽면 부착용 QR코드 -->
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">거실 벽면 부착용 QR코드</div>
-        </div>
-        <div class="qr-preview-card">
-          <div style="font-family:var(--font-title); font-size:20px; font-weight:700; color:var(--text);">이니가족 홈트레이닝</div>
-          <div style="font-size:13px; color:var(--sub); margin-top:4px;">저녁 30분 홈트 · 카메라로 스캔해 바로 시작하세요</div>
-          <div id="qrCanvasWrap"></div>
-          <div style="font-size:11px; color:var(--sub); word-break:break-all;" id="qrUrlPreview"></div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">QR 연결 주소 (GitHub Pages 주소 자동 반영)</label>
-          <div class="setting-row">
-            <input type="text" class="text-input" id="qrUrlInput" placeholder="https://아이디.github.io/저장소명/" />
-            <button class="btn-outline" onclick="generateQR()">갱신</button>
-          </div>
-        </div>
-        <button class="btn-save-full" onclick="downloadQRCard()">거실 부착용 QR 이미지 저장 (PNG)</button>
-      </div>
-
       <!-- 가족 이름 설정 -->
       <div class="card">
         <div class="card-head">
@@ -1494,7 +1540,7 @@
       </button>
       <button class="nav-item" data-tab="tabSettings" onclick="switchTab('tabSettings')">
         <span class="nav-icon">⚙️</span>
-        <span>QR/설정</span>
+        <span>설정</span>
       </button>
     </nav>
   </div>
@@ -1519,7 +1565,7 @@
 
     const STORAGE_KEY = "ini_family_homet_data_v1";
     const AUTH_KEY = "ini_family_homet_auth_v1";
-    const MISS_REASONS = ["야근/회식", "학원/숙제", "컨디션 난조", "가족 외출", "시간 부족", "기타"];
+    const MISS_REASONS = ["야근/회식", "학원/숙제", "컨디션 난조", "가족 외출", "시간 부족", "단순 휴식"];
 
     let dbRef = null;
     let isCloudConnected = false;
@@ -1550,6 +1596,8 @@
     function getDefaultState() {
       return {
         password: "7102",
+        voucherStartWeek: getMondayOfDate(getTodayStr()),
+        voucherUsages: [],
         members: [
           { id: "dad", name: "아빠", color: "#2563EB", light: "#EFF6FF", emoji: "👨" },
           { id: "mom", name: "엄마", color: "#E11D48", light: "#FFF1F2", emoji: "👩" },
@@ -1557,8 +1605,6 @@
         ],
         weeklyPlans: {
           default: {
-            reward: "주말 가족 외식 🍖",
-            targetRate: 80,
             exercises: {
               dad: [
                 { id: "ex1", name: "윗몸일으키기", target: 30, unit: "회" },
@@ -1585,7 +1631,7 @@
 
     let appState = loadLocalState();
 
-    /* ================= 날짜 유틸 (한국 로컬 시간 기준) ================= */
+    /* ================= 날짜 유틸 (평일 월~금 기준, 토·일 제외) ================= */
     function formatDate(d) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -1606,6 +1652,19 @@
       const d = parseDate(dateStr);
       d.setDate(d.getDate() + diff);
       return formatDate(d);
+    }
+
+    function isWeekday(dateStr) {
+      const day = parseDate(dateStr).getDay();
+      return day >= 1 && day <= 5; // 1=월 ~ 5=금 (토·일 제외)
+    }
+
+    function getLatestWeekday(dateStr) {
+      let cur = dateStr;
+      while (!isWeekday(cur)) {
+        cur = addDays(cur, -1);
+      }
+      return cur;
     }
 
     function getMondayOfDate(dateStr) {
@@ -1630,6 +1689,8 @@
         const def = getDefaultState();
         return {
           password: parsed.password || def.password,
+          voucherStartWeek: parsed.voucherStartWeek || def.voucherStartWeek,
+          voucherUsages: Array.isArray(parsed.voucherUsages) ? parsed.voucherUsages : [],
           members: parsed.members && parsed.members.length === 3 ? parsed.members : def.members,
           weeklyPlans: parsed.weeklyPlans && parsed.weeklyPlans.default ? parsed.weeklyPlans : def.weeklyPlans,
           records: parsed.records || {},
@@ -1666,6 +1727,8 @@
             const def = getDefaultState();
             appState = {
               password: val.password || def.password,
+              voucherStartWeek: val.voucherStartWeek || def.voucherStartWeek,
+              voucherUsages: Array.isArray(val.voucherUsages) ? val.voucherUsages : [],
               members: val.members || def.members,
               weeklyPlans: val.weeklyPlans || def.weeklyPlans,
               records: val.records || {},
@@ -1770,6 +1833,262 @@
       return getPlanForWeek(getMondayOfDate(dateStr));
     }
 
+    /* ================= 외식권 계산 및 차감 로직 ================= */
+    function evaluateWeekVouchers(weekMonday) {
+      const plan = getPlanForWeek(weekMonday);
+      const today = getTodayStr();
+      const currentWeekMon = getMondayOfDate(today);
+      const isCompletedWeek = weekMonday < currentWeekMon;
+
+      let totalItems = 0;
+      let doneItems = 0;
+      let excusedItems = 0;
+      let unexcusedMissItems = 0;
+      let passedTotalItems = 0;
+      let passedCoveredItems = 0;
+
+      // 월(0)~금(4) 평일 5일만 계산 (토·일 무조건 제외)
+      for (let i = 0; i < 5; i++) {
+        const dStr = addDays(weekMonday, i);
+        const isPastDay = dStr < today;
+
+        appState.members.forEach(m => {
+          const rec = appState.records[dStr]?.[m.id];
+          const exList = rec?.snapshot || plan.exercises[m.id] || [];
+          totalItems += exList.length;
+          if (isPastDay) passedTotalItems += exList.length;
+
+          if (rec && rec.snapshot) {
+            const isExcused = rec.isExcused !== false && Boolean(rec.reason);
+            rec.snapshot.forEach(ex => {
+              if (ex.status === "done") {
+                doneItems++;
+                if (isPastDay) passedCoveredItems++;
+              } else if (ex.status === "miss") {
+                if (isExcused) {
+                  excusedItems++;
+                  if (isPastDay) passedCoveredItems++;
+                } else {
+                  unexcusedMissItems++;
+                }
+              }
+            });
+          }
+        });
+      }
+
+      const base = 1;
+      let bonus = 0;
+      let tier = "base"; // base, excused, perfect
+      let statusText = "기본 1개";
+
+      if (totalItems > 0 && doneItems === totalItems) {
+        bonus = 2;
+        tier = "perfect";
+        statusText = "전원 완벽 달성 (+2개 추가)";
+      } else if (totalItems > 0 && doneItems > 0 && (doneItems + excusedItems) === totalItems) {
+        bonus = 1;
+        tier = "excused";
+        statusText = "불가피한 사유 포함 달성 (+1개 추가)";
+      }
+
+      const earned = base + bonus;
+      let expectedTotal = earned;
+      let expectedNote = "";
+
+      if (!isCompletedWeek) {
+        const hasPastGap = unexcusedMissItems > 0 || passedCoveredItems < passedTotalItems;
+        if (tier === "perfect") {
+          expectedTotal = 3;
+          expectedNote = "이번 주 완벽 달성 확정! 다음 주부터 <strong>3개</strong> 사용 가능";
+        } else if (tier === "excused") {
+          expectedTotal = 2;
+          expectedNote = "사유 포함 달성 확정! 다음 주부터 <strong>2개</strong> 사용 가능";
+        } else if (hasPastGap) {
+          expectedTotal = 1;
+          expectedNote = "이번 주 기본 <strong>1개</strong> 예정 (다음 주 월요일부터 사용 가능)";
+        } else if (excusedItems > 0) {
+          expectedTotal = 2;
+          expectedNote = "남은 평일 달성 시 <strong>2개</strong> 예정 (다음 주부터 사용 가능)";
+        } else {
+          expectedTotal = 3;
+          expectedNote = "평일 모두 달성 시 <strong>3개</strong> 예정 (다음 주부터 사용 가능)";
+        }
+      }
+
+      const donePct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+      const coveredPct = totalItems > 0 ? Math.round(((doneItems + excusedItems) / totalItems) * 100) : 0;
+
+      return {
+        weekMonday,
+        weekFriday: addDays(weekMonday, 4),
+        totalItems,
+        doneItems,
+        excusedItems,
+        unexcusedMissItems,
+        donePct,
+        coveredPct,
+        base,
+        bonus,
+        earned,
+        tier,
+        statusText,
+        expectedTotal,
+        expectedNote,
+        isCompletedWeek
+      };
+    }
+
+    function getVoucherSummary() {
+      const currentWeekMon = getMondayOfDate(getTodayStr());
+      let startWeek = appState.voucherStartWeek || currentWeekMon;
+
+      Object.keys(appState.records || {}).forEach(dStr => {
+        if (isWeekday(dStr)) {
+          const mon = getMondayOfDate(dStr);
+          if (mon < startWeek) startWeek = mon;
+        }
+      });
+
+      const earnedHistory = [];
+      let totalEarned = 0;
+      let cursor = startWeek;
+      let guard = 0;
+      while (cursor < currentWeekMon && guard < 520) {
+        const ev = evaluateWeekVouchers(cursor);
+        earnedHistory.push(ev);
+        totalEarned += ev.earned;
+        cursor = addDays(cursor, 7);
+        guard++;
+      }
+
+      const usages = Array.isArray(appState.voucherUsages) ? appState.voucherUsages : [];
+      const totalUsed = usages.reduce((sum, u) => sum + (Number(u.count) || 0), 0);
+      const available = Math.max(0, totalEarned - totalUsed);
+      const thisWeek = evaluateWeekVouchers(currentWeekMon);
+
+      return {
+        available,
+        totalEarned,
+        totalUsed,
+        earnedHistory: earnedHistory.reverse(),
+        usages: [...usages].sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || 0) - (a.createdAt || 0)),
+        thisWeek
+      };
+    }
+
+    function openVoucherUseModal() {
+      const summary = getVoucherSummary();
+      if (summary.available <= 0) {
+        showToast("사용 가능한 외식권이 없습니다. 이번 주 획득분은 다음 주부터 사용 가능해요.");
+        return;
+      }
+      document.getElementById("modalAvailCount").textContent = summary.available;
+      const countInput = document.getElementById("useVoucherCount");
+      countInput.value = 1;
+      countInput.max = summary.available;
+      document.getElementById("useVoucherDate").value = getTodayStr();
+      document.getElementById("useVoucherMemo").value = "";
+      document.getElementById("voucherUseModal").classList.add("open");
+    }
+
+    function saveVoucherUsage() {
+      const summary = getVoucherSummary();
+      const count = Number(document.getElementById("useVoucherCount").value) || 0;
+      const date = document.getElementById("useVoucherDate").value || getTodayStr();
+      const memo = document.getElementById("useVoucherMemo").value.trim();
+
+      if (count < 1 || count > summary.available) {
+        showToast(`사용 수량은 1개 ~ ${summary.available}개 사이로 입력해 주세요.`);
+        return;
+      }
+      if (!memo) {
+        showToast("외식 내용이나 장소를 간단히 입력해 주세요.");
+        return;
+      }
+
+      if (!Array.isArray(appState.voucherUsages)) appState.voucherUsages = [];
+      appState.voucherUsages.push({
+        id: "vu_" + Date.now(),
+        date,
+        count,
+        memo,
+        createdAt: Date.now()
+      });
+
+      saveState();
+      closeModal("voucherUseModal");
+      renderHome();
+    }
+
+    function deleteVoucherUsage(id) {
+      if (!confirm("이 외식권 사용 기록을 삭제하고 수량을 복구할까요?")) return;
+      appState.voucherUsages = (appState.voucherUsages || []).filter(u => u.id !== id);
+      saveState();
+      renderVoucherHistoryModal();
+      renderHome();
+    }
+
+    function openVoucherHistoryModal() {
+      renderVoucherHistoryModal();
+      document.getElementById("voucherHistoryModal").classList.add("open");
+    }
+
+    function renderVoucherHistoryModal() {
+      const summary = getVoucherSummary();
+      document.getElementById("voucherHistorySummary").innerHTML =
+        `누적 획득 <strong>${summary.totalEarned}개</strong> · 누적 사용 <strong>${summary.totalUsed}개</strong> · 현재 보유 <strong style="color:var(--success);">${summary.available}개</strong>`;
+
+      const usageWrap = document.getElementById("voucherUsageList");
+      if (summary.usages.length === 0) {
+        usageWrap.innerHTML = `<div style="text-align:center; padding:14px; color:var(--sub); font-size:13px;">아직 사용한 외식권 기록이 없습니다.</div>`;
+      } else {
+        usageWrap.innerHTML = summary.usages.map(u => `
+          <div class="history-item">
+            <div>
+              <div style="font-weight:700;">${escapeHtml(u.memo)}</div>
+              <div class="history-meta">${u.date}</div>
+            </div>
+            <div class="history-right">
+              <span class="badge badge-red">-${u.count}개</span>
+              <button class="btn-del-ex" style="width:30px; height:30px; font-size:14px;" onclick="deleteVoucherUsage('${u.id}')">×</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const earnedWrap = document.getElementById("voucherEarnedList");
+      const tw = summary.thisWeek;
+      let earnedHtml = `
+        <div class="history-item" style="background:var(--primary-soft); border-color:#BFDBFE;">
+          <div>
+            <div style="font-weight:700;">이번 주 (${tw.weekMonday.slice(5).replace("-", "/")} ~ ${tw.weekFriday.slice(5).replace("-", "/")})</div>
+            <div class="history-meta">진행 중 · 다음 주 월요일부터 사용 가능</div>
+          </div>
+          <span class="badge badge-blue">예정 ${tw.expectedTotal}개</span>
+        </div>
+      `;
+
+      if (summary.earnedHistory.length === 0) {
+        earnedHtml += `<div style="text-align:center; padding:12px; color:var(--sub); font-size:13px;">지난 주 완료 내역이 아직 없습니다.</div>`;
+      } else {
+        earnedHtml += summary.earnedHistory.map(ev => `
+          <div class="history-item">
+            <div>
+              <div style="font-weight:700;">${ev.weekMonday.slice(5).replace("-", "/")} ~ ${ev.weekFriday.slice(5).replace("-", "/")}</div>
+              <div class="history-meta">${ev.statusText}</div>
+            </div>
+            <span class="badge badge-green">+${ev.earned}개</span>
+          </div>
+        `).join("");
+      }
+      earnedWrap.innerHTML = earnedHtml;
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
     /* ================= 탭 전환 ================= */
     function switchTab(tabId) {
       document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
@@ -1793,144 +2112,48 @@
     }
 
     /* ================= 홈 화면 렌더링 ================= */
-    function calcMemberStreak(memberId) {
-      let streak = 0;
-      let cursor = getTodayStr();
-      const todayRec = appState.records[cursor]?.[memberId];
-      if (!todayRec) {
-        cursor = addDays(cursor, -1);
-      }
-      for (let i = 0; i < 365; i++) {
-        const rec = appState.records[cursor]?.[memberId];
-        if (!rec || !rec.snapshot || rec.snapshot.length === 0) break;
-        const doneCount = rec.snapshot.filter(x => x.status === "done").length;
-        if (doneCount === rec.snapshot.length) {
-          streak++;
-          cursor = addDays(cursor, -1);
-        } else {
-          break;
-        }
-      }
-      return streak;
-    }
-
     function renderHome() {
       const today = getTodayStr();
-      const monday = getMondayOfDate(today);
-      const sunday = addDays(monday, 6);
-      const plan = getPlanForWeek(monday);
-      const targetRate = Number(plan.targetRate || 80);
+      const summary = getVoucherSummary();
+      const tw = summary.thisWeek;
 
       document.getElementById("headerDateLabel").textContent =
-        `${today.replace(/-/g, ".")} (${getKoreanDayName(today)})`;
-      document.getElementById("homeTodayBadge").textContent =
-        `${today.slice(5).replace("-", "/")} (${getKoreanDayName(today)})`;
+        isWeekday(today)
+          ? `${today.replace(/-/g, ".")} (${getKoreanDayName(today)}) · 저녁 30분 홈트`
+          : `${today.replace(/-/g, ".")} (${getKoreanDayName(today)}) · 주말 롤러스케이트 데이 🛼`;
 
-      let weekTotalItems = 0;
-      let weekDoneItems = 0;
-      let untilTodayTotal = 0;
-      let untilTodayDone = 0;
+      // ① 최상단 외식권 현황
+      document.getElementById("homeVoucherAvail").textContent = summary.available;
+      document.getElementById("homeVoucherNextNote").innerHTML = tw.expectedNote;
 
-      for (let i = 0; i < 7; i++) {
-        const dStr = addDays(monday, i);
-        const isPassedOrToday = dStr <= today;
-        appState.members.forEach(m => {
-          const rec = appState.records[dStr]?.[m.id];
-          const dayExList = rec?.snapshot || plan.exercises[m.id] || [];
-          const count = dayExList.length;
-          const done = rec?.snapshot ? rec.snapshot.filter(x => x.status === "done").length : 0;
-
-          weekTotalItems += count;
-          weekDoneItems += done;
-          if (isPassedOrToday) {
-            untilTodayTotal += count;
-            untilTodayDone += done;
-          }
-        });
-      }
-
-      const weekPct = weekTotalItems > 0 ? Math.round((weekDoneItems / weekTotalItems) * 100) : 0;
-      const untilTodayPct = untilTodayTotal > 0 ? Math.round((untilTodayDone / untilTodayTotal) * 100) : 0;
-      const daysLeft = Math.max(0, Math.round((parseDate(sunday) - parseDate(today)) / 86400000));
-
+      // ② 이번 주 평일(월~금) 진행 현황
       document.getElementById("homeWeekRange").textContent =
-        `이번 주 목표 (${monday.slice(5).replace("-", "/")} ~ ${sunday.slice(5).replace("-", "/")})`;
-      document.getElementById("homeRewardTitle").textContent = plan.reward || "주말 가족 외식 🍖";
-      document.getElementById("homeWeekPct").textContent = `${weekPct}%`;
-      document.getElementById("homeWeekDetail").textContent = ` (${weekDoneItems} / ${weekTotalItems} 종목 완료)`;
-      document.getElementById("homeTargetRate").textContent = `${targetRate}%`;
-      document.getElementById("homeWeekFill").style.width = `${Math.min(100, weekPct)}%`;
-      document.getElementById("homeTargetMarker").style.left = `${Math.min(98, targetRate)}%`;
-      document.getElementById("homeTodayRateText").textContent = `오늘까지 달성률: ${untilTodayPct}%`;
-      document.getElementById("homeDaysLeftText").textContent =
-        daysLeft === 0 ? "오늘이 이번 주 마지막 날입니다" : `마감까지 ${daysLeft}일 남음`;
+        `이번 주 홈트 (${tw.weekMonday.slice(5).replace("-", "/")} 월 ~ ${tw.weekFriday.slice(5).replace("-", "/")} 금)`;
+      document.getElementById("homeWeekPct").textContent = `${tw.donePct}%`;
 
-      const statusPill = document.getElementById("homeRewardStatus");
-      if (weekPct >= targetRate) {
-        statusPill.textContent = "🎉 보상 달성";
-        statusPill.classList.add("achieved");
+      const fillEl = document.getElementById("homeWeekFill");
+      fillEl.style.width = `${Math.min(100, tw.coveredPct)}%`;
+      fillEl.classList.toggle("perfect", tw.tier === "perfect");
+
+      const badgeEl = document.getElementById("homeWeekBadge");
+      if (tw.tier === "perfect") {
+        badgeEl.textContent = "완벽 달성 (+2)";
+        badgeEl.className = "badge badge-green";
+      } else if (tw.tier === "excused") {
+        badgeEl.textContent = "사유 포함 달성 (+1)";
+        badgeEl.className = "badge badge-green";
+      } else if (!isWeekday(today)) {
+        badgeEl.textContent = "주말 휴식 🛼";
+        badgeEl.className = "badge badge-warn";
       } else {
-        statusPill.textContent = `목표까지 ${targetRate - weekPct}%`;
-        statusPill.classList.remove("achieved");
+        badgeEl.textContent = "진행 중";
+        badgeEl.className = "badge badge-blue";
       }
 
-      // 오늘 가족별 카드 (심플·직관형)
-      const listEl = document.getElementById("homeFamilyList");
-      listEl.innerHTML = appState.members.map(m => {
-        const rec = appState.records[today]?.[m.id];
-        const exercises = rec?.snapshot || plan.exercises[m.id] || [];
-        const doneCount = rec?.snapshot ? rec.snapshot.filter(x => x.status === "done").length : 0;
-        const allDone = rec && exercises.length > 0 && doneCount === exercises.length;
-        const streak = calcMemberStreak(m.id);
-
-        let statusBadge = `<span class="badge badge-gray">기록 전</span>`;
-        let reasonSub = "";
-        if (rec) {
-          if (allDone) {
-            statusBadge = `<span class="badge badge-green">완료</span>`;
-          } else {
-            statusBadge = `<span class="badge badge-red">${doneCount}/${exercises.length} 달성</span>`;
-            if (rec.reason) reasonSub = `<div class="member-sub">미달성 사유: ${escapeHtml(rec.reason)}</div>`;
-          }
-        }
-
-        const chipsHtml = exercises.map(ex => {
-          const st = rec ? ex.status : "";
-          const cls = st === "done" ? "done" : st === "miss" ? "miss" : "";
-          const mark = st === "done" ? "✓ " : st === "miss" ? "✕ " : "";
-          return `<span class="ex-chip ${cls}">${mark}${escapeHtml(ex.name)} ${ex.target}${escapeHtml(ex.unit || "회")}</span>`;
-        }).join("");
-
-        return `
-          <div class="member-card ${allDone ? "done" : ""}">
-            <div class="member-top">
-              <div class="member-info">
-                <div class="avatar" style="background:${m.light};">${m.emoji}</div>
-                <div>
-                  <div class="member-name">
-                    <span>${escapeHtml(m.name)}</span>
-                    ${statusBadge}
-                    ${streak > 0 ? `<span class="streak-chip">🔥 ${streak}일</span>` : ""}
-                  </div>
-                  ${reasonSub}
-                </div>
-              </div>
-              <button class="quick-rec-btn ${rec ? "done-btn" : ""}" onclick="goRecordToday('${m.id}')">${rec ? "수정" : "기록하기"}</button>
-            </div>
-            <div class="member-ex-chips">${chipsHtml}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function addPraise(memberId, type) {
-      const today = getTodayStr();
-      if (!appState.praises[today]) appState.praises[today] = {};
-      if (!appState.praises[today][memberId]) appState.praises[today][memberId] = { best: 0, cool: 0, fight: 0 };
-      appState.praises[today][memberId][type] = (appState.praises[today][memberId][type] || 0) + 1;
-      saveState(true);
-      playBeep(880, 0.08);
-      renderHome();
+      document.getElementById("homeWeekSubText").textContent =
+        tw.excusedItems > 0
+          ? `달성 ${tw.doneItems} · 사유인정 ${tw.excusedItems} / 전체 ${tw.totalItems}`
+          : `달성 ${tw.doneItems} / 전체 ${tw.totalItems} 종목 (토·일 제외)`;
     }
 
     /* ================= 30분 카운트다운 타이머 ================= */
@@ -2116,15 +2339,27 @@
       });
     }
 
-    /* ================= 일일 운동 기록 탭 ================= */
+    /* ================= 일일 운동 기록 탭 (평일 월~금만 허용) ================= */
     function setRecordDateToday() {
       document.getElementById("recordDateInput").value = getTodayStr();
       renderRecordForm();
     }
 
+    function setRecordDateLatestWeekday() {
+      document.getElementById("recordDateInput").value = getLatestWeekday(
+        document.getElementById("recordDateInput").value || getTodayStr()
+      );
+      renderRecordForm();
+    }
+
     function shiftRecordDate(diff) {
       const input = document.getElementById("recordDateInput");
-      input.value = addDays(input.value || getTodayStr(), diff);
+      let next = addDays(input.value || getTodayStr(), diff);
+      const step = diff >= 0 ? 1 : -1;
+      while (!isWeekday(next)) {
+        next = addDays(next, step);
+      }
+      input.value = next;
       renderRecordForm();
     }
 
@@ -2153,6 +2388,15 @@
       if (!dateInput.value) dateInput.value = getTodayStr();
       const dateStr = dateInput.value;
 
+      // 토요일·일요일 무조건 제외 처리
+      if (!isWeekday(dateStr)) {
+        document.getElementById("recordWeekendNotice").style.display = "block";
+        document.getElementById("recordWeekdayBody").style.display = "none";
+        return;
+      }
+      document.getElementById("recordWeekendNotice").style.display = "none";
+      document.getElementById("recordWeekdayBody").style.display = "block";
+
       renderRecordMemberTabs();
 
       const plan = getPlanForDate(dateStr);
@@ -2164,6 +2408,8 @@
         tempRecordStatuses[ex.id] = existing ? (ex.status || "done") : "done";
       });
       selectedMissReason = existing?.reason || "";
+      document.getElementById("recordExcusedCheck").checked =
+        existing ? existing.isExcused !== false : true;
 
       const listEl = document.getElementById("recordExerciseList");
       if (exercises.length === 0) {
@@ -2223,11 +2469,21 @@
 
     function selectMissReason(reason) {
       selectedMissReason = selectedMissReason === reason ? "" : reason;
+      if (selectedMissReason === "단순 휴식") {
+        document.getElementById("recordExcusedCheck").checked = false;
+      } else if (selectedMissReason) {
+        document.getElementById("recordExcusedCheck").checked = true;
+      }
       renderMissReasonUI();
     }
 
     function saveDailyRecord() {
       const dateStr = document.getElementById("recordDateInput").value || getTodayStr();
+      if (!isWeekday(dateStr)) {
+        showToast("토요일·일요일은 기록에서 제외됩니다.");
+        return;
+      }
+
       const plan = getPlanForDate(dateStr);
       const existing = appState.records[dateStr]?.[currentRecordMember];
       const baseExercises = existing?.snapshot || plan.exercises[currentRecordMember] || [];
@@ -2250,6 +2506,7 @@
       appState.records[dateStr][currentRecordMember] = {
         snapshot,
         reason: hasMiss ? (selectedMissReason || "기타") : "",
+        isExcused: hasMiss ? document.getElementById("recordExcusedCheck").checked : true,
         memo: hasMiss
           ? document.getElementById("recordMemoInput").value.trim()
           : document.getElementById("recordDoneMemoInput").value.trim(),
@@ -2261,7 +2518,7 @@
       renderHome();
     }
 
-    /* ================= 주간 계획 설정 탭 ================= */
+    /* ================= 주간 계획 설정 탭 (심플) ================= */
     function shiftPlanWeek(diffDays) {
       currentPlanWeekMonday = addDays(currentPlanWeekMonday, diffDays);
       loadPlanIntoEditor();
@@ -2269,17 +2526,13 @@
 
     function loadPlanIntoEditor() {
       tempPlanData = getPlanForWeek(currentPlanWeekMonday);
-      const sunday = addDays(currentPlanWeekMonday, 6);
+      const friday = addDays(currentPlanWeekMonday, 4);
       const thisMon = getMondayOfDate(getTodayStr());
 
       document.getElementById("planWeekLabel").textContent =
         currentPlanWeekMonday === thisMon ? "이번 주" : currentPlanWeekMonday > thisMon ? "다가올 주" : "지난 주";
       document.getElementById("planWeekRangeText").textContent =
-        `${currentPlanWeekMonday.slice(5).replace("-", "/")} (월) ~ ${sunday.slice(5).replace("-", "/")} (일)`;
-
-      document.getElementById("planRewardInput").value = tempPlanData.reward || "";
-      document.getElementById("planTargetRange").value = tempPlanData.targetRate || 80;
-      document.getElementById("planTargetVal").textContent = `${tempPlanData.targetRate || 80}%`;
+        `${currentPlanWeekMonday.slice(5).replace("-", "/")} (월) ~ ${friday.slice(5).replace("-", "/")} (금)`;
 
       renderPlanMemberTabs();
       renderPlanExerciseRows();
@@ -2296,9 +2549,6 @@
 
     function syncCurrentPlanInputsToTemp() {
       if (!tempPlanData) return;
-      tempPlanData.reward = document.getElementById("planRewardInput").value.trim() || "주말 가족 외식 🍖";
-      tempPlanData.targetRate = Number(document.getElementById("planTargetRange").value) || 80;
-
       const rows = document.querySelectorAll("#planExerciseRows .plan-ex-item");
       const list = [];
       rows.forEach((row, idx) => {
@@ -2357,7 +2607,7 @@
       renderHome();
     }
 
-    /* ================= 기간별 실적 통계 대시보드 ================= */
+    /* ================= 기간별 실적 통계 대시보드 (토·일 제외) ================= */
     function setStatsPeriod(p) {
       statsPeriod = p;
       document.querySelectorAll("#statsPeriodPills .period-pill").forEach(el => {
@@ -2389,22 +2639,27 @@
     function aggregateDates(dateList, memberIds) {
       let totalItems = 0;
       let doneItems = 0;
+      let excusedItems = 0;
       let totalReps = 0;
       let recordedEntries = 0;
       const reasons = {};
 
       dateList.forEach(dStr => {
+        if (!isWeekday(dStr)) return; // 토·일 무조건 제외
         const dayRec = appState.records[dStr];
         if (!dayRec) return;
         memberIds.forEach(mId => {
           const rec = dayRec[mId];
           if (!rec || !rec.snapshot) return;
           recordedEntries++;
+          const isExcused = rec.isExcused !== false && Boolean(rec.reason);
           rec.snapshot.forEach(ex => {
             totalItems++;
             if (ex.status === "done") {
               doneItems++;
               totalReps += Number(ex.target) || 0;
+            } else if (ex.status === "miss" && isExcused) {
+              excusedItems++;
             }
           });
           if (rec.reason) {
@@ -2414,14 +2669,15 @@
       });
 
       const rate = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : null;
-      return { totalItems, doneItems, totalReps, recordedEntries, rate, reasons };
+      const coveredRate = totalItems > 0 ? Math.round(((doneItems + excusedItems) / totalItems) * 100) : null;
+      return { totalItems, doneItems, excusedItems, totalReps, recordedEntries, rate, coveredRate, reasons };
     }
 
-    function getDatesInRange(startStr, endStr) {
+    function getWeekdaysInRange(startStr, endStr) {
       const out = [];
       let cur = startStr;
       while (cur <= endStr) {
-        out.push(cur);
+        if (isWeekday(cur)) out.push(cur);
         cur = addDays(cur, 1);
       }
       return out;
@@ -2448,10 +2704,10 @@
 
       if (statsPeriod === "week") {
         const mon = getMondayOfDate(formatDate(statsAnchorDate));
-        const sun = addDays(mon, 6);
-        title = `${mon.replace(/-/g, ".")} ~ ${sun.slice(5).replace("-", ".")}`;
-        const dayNames = ["월", "화", "수", "목", "금", "토", "일"];
-        for (let i = 0; i < 7; i++) {
+        const fri = addDays(mon, 4);
+        title = `${mon.replace(/-/g, ".")} ~ ${fri.slice(5).replace("-", ".")} (월~금)`;
+        const dayNames = ["월", "화", "수", "목", "금"];
+        for (let i = 0; i < 5; i++) {
           const dStr = addDays(mon, i);
           buckets.push({ label: dayNames[i], dates: [dStr] });
           allPeriodDates.push(dStr);
@@ -2460,10 +2716,12 @@
         title = `${y}년 ${m + 1}월`;
         const firstDay = formatDate(new Date(y, m, 1));
         const lastDay = formatDate(new Date(y, m + 1, 0));
-        allPeriodDates = getDatesInRange(firstDay, lastDay);
+        allPeriodDates = getWeekdaysInRange(firstDay, lastDay);
         for (let w = 0; w < 5; w++) {
-          const slice = allPeriodDates.slice(w * 7, (w + 1) * 7);
-          if (slice.length > 0) {
+          const wStart = formatDate(new Date(y, m, w * 7 + 1));
+          const wEnd = formatDate(new Date(y, m, Math.min((w + 1) * 7, new Date(y, m + 1, 0).getDate())));
+          const slice = getWeekdaysInRange(wStart, wEnd);
+          if (slice.length > 0 && w * 7 + 1 <= new Date(y, m + 1, 0).getDate()) {
             buckets.push({ label: `${w + 1}주차`, dates: slice });
           }
         }
@@ -2472,7 +2730,7 @@
         const startM = (q - 1) * 3;
         title = `${y}년 ${q}분기 (${startM + 1}~${startM + 3}월)`;
         for (let i = 0; i < 3; i++) {
-          const dates = getDatesInRange(formatDate(new Date(y, startM + i, 1)), formatDate(new Date(y, startM + i + 1, 0)));
+          const dates = getWeekdaysInRange(formatDate(new Date(y, startM + i, 1)), formatDate(new Date(y, startM + i + 1, 0)));
           buckets.push({ label: `${startM + i + 1}월`, dates });
           allPeriodDates.push(...dates);
         }
@@ -2481,14 +2739,14 @@
         const startM = isFirstHalf ? 0 : 6;
         title = `${y}년 ${isFirstHalf ? "상반기 (1~6월)" : "하반기 (7~12월)"}`;
         for (let i = 0; i < 6; i++) {
-          const dates = getDatesInRange(formatDate(new Date(y, startM + i, 1)), formatDate(new Date(y, startM + i + 1, 0)));
+          const dates = getWeekdaysInRange(formatDate(new Date(y, startM + i, 1)), formatDate(new Date(y, startM + i + 1, 0)));
           buckets.push({ label: `${startM + i + 1}월`, dates });
           allPeriodDates.push(...dates);
         }
       } else if (statsPeriod === "year") {
         title = `${y}년 연간 실적`;
         for (let i = 0; i < 12; i++) {
-          const dates = getDatesInRange(formatDate(new Date(y, i, 1)), formatDate(new Date(y, i + 1, 0)));
+          const dates = getWeekdaysInRange(formatDate(new Date(y, i, 1)), formatDate(new Date(y, i + 1, 0)));
           buckets.push({ label: `${i + 1}월`, dates });
           allPeriodDates.push(...dates);
         }
@@ -2496,26 +2754,25 @@
 
       document.getElementById("statsPeriodTitle").textContent = title;
 
-      const refPlan = getPlanForDate(formatDate(statsAnchorDate));
-      const targetRate = Number(refPlan.targetRate || 80);
-      document.getElementById("chartTargetBadge").textContent = `목표 ${targetRate}%`;
-
       const summary = aggregateDates(allPeriodDates, memberIds);
       const displayRate = summary.rate === null ? 0 : summary.rate;
 
       document.getElementById("kpiRate").textContent = `${displayRate}%`;
-      document.getElementById("kpiRateSub").textContent = `기록 ${summary.recordedEntries}건 기준`;
+      document.getElementById("kpiRateSub").textContent = `평일 기록 ${summary.recordedEntries}건 기준`;
       document.getElementById("kpiItemCount").textContent = `${summary.doneItems} / ${summary.totalItems}`;
+      document.getElementById("kpiExcusedSub").textContent = `불가피한 사유 인정 ${summary.excusedItems}건`;
       document.getElementById("kpiTotalReps").textContent = summary.totalReps.toLocaleString();
-      document.getElementById("kpiGoalSub").textContent = `기준 ${targetRate}% 이상`;
 
       const goalEl = document.getElementById("kpiGoalStatus");
       if (summary.recordedEntries === 0) {
         goalEl.textContent = "기록 없음";
         goalEl.style.color = "var(--sub)";
-      } else if (displayRate >= targetRate) {
-        goalEl.textContent = "목표 달성";
+      } else if (displayRate === 100) {
+        goalEl.textContent = "완벽 달성";
         goalEl.style.color = "var(--success)";
+      } else if (summary.coveredRate === 100) {
+        goalEl.textContent = "사유 포함 달성";
+        goalEl.style.color = "var(--primary)";
       } else {
         goalEl.textContent = "노력 필요";
         goalEl.style.color = "var(--danger)";
@@ -2526,39 +2783,19 @@
         const agg = aggregateDates(b.dates, memberIds);
         return agg.rate === null ? 0 : agg.rate;
       });
-      const barColors = values.map(v => v >= targetRate ? "#059669" : v > 0 ? "#2563EB" : "#E2E8F0");
+      const barColors = values.map(v => v === 100 ? "#059669" : v > 0 ? "#2563EB" : "#E2E8F0");
 
-      renderStatsChart(labels, values, barColors, targetRate);
+      renderStatsChart(labels, values, barColors);
       renderHeatmap(y, memberIds);
       renderReasonStats(summary.reasons);
     }
 
-    function renderStatsChart(labels, values, colors, targetRate) {
+    function renderStatsChart(labels, values, colors) {
       Chart.defaults.font.family = "'NexonLv2Gothic', sans-serif";
       const ctx = document.getElementById("statsChart").getContext("2d");
       if (statsChartInstance) {
         statsChartInstance.destroy();
       }
-
-      const targetLinePlugin = {
-        id: "targetLine",
-        afterDatasetsDraw(chart) {
-          const { ctx, chartArea: { left, right }, scales: { y } } = chart;
-          const yPos = y.getPixelForValue(targetRate);
-          ctx.save();
-          ctx.beginPath();
-          ctx.setLineDash([6, 4]);
-          ctx.strokeStyle = "#D97706";
-          ctx.lineWidth = 2;
-          ctx.moveTo(left, yPos);
-          ctx.lineTo(right, yPos);
-          ctx.stroke();
-          ctx.fillStyle = "#D97706";
-          ctx.font = "bold 11px 'NexonLv2Gothic', sans-serif";
-          ctx.fillText(`목표 ${targetRate}%`, right - 54, yPos - 6);
-          ctx.restore();
-        }
-      };
 
       statsChartInstance = new Chart(ctx, {
         type: "bar",
@@ -2595,8 +2832,7 @@
               ticks: { font: { family: "'NexonLv2Gothic', sans-serif", size: 12 } }
             }
           }
-        },
-        plugins: [targetLinePlugin]
+        }
       });
     }
 
@@ -2605,27 +2841,35 @@
       const grid = document.getElementById("heatmapGrid");
       const start = new Date(year, 0, 1);
       const end = new Date(year, 11, 31);
-      const padStart = start.getDay();
+
+      let firstWeekday = new Date(start);
+      while (firstWeekday.getDay() === 0 || firstWeekday.getDay() === 6) {
+        firstWeekday.setDate(firstWeekday.getDate() + 1);
+      }
+      const padStart = firstWeekday.getDay() - 1; // 월=0 ~ 금=4
 
       let html = "";
       for (let i = 0; i < padStart; i++) {
         html += `<div class="hm-cell" style="background:transparent;"></div>`;
       }
 
-      let cur = new Date(start);
+      let cur = new Date(firstWeekday);
       while (cur <= end) {
-        const dStr = formatDate(cur);
-        const agg = aggregateDates([dStr], memberIds);
-        let cls = "hm-cell";
-        let tip = `${dStr}: 미기록`;
-        if (agg.recordedEntries > 0) {
-          tip = `${dStr}: 달성률 ${agg.rate}%`;
-          if (agg.rate === 0) cls += " hm-miss";
-          else if (agg.rate < 50) cls += " hm-1";
-          else if (agg.rate < 90) cls += " hm-2";
-          else cls += " hm-3";
+        const day = cur.getDay();
+        if (day >= 1 && day <= 5) {
+          const dStr = formatDate(cur);
+          const agg = aggregateDates([dStr], memberIds);
+          let cls = "hm-cell";
+          let tip = `${dStr}: 미기록`;
+          if (agg.recordedEntries > 0) {
+            tip = `${dStr}: 달성률 ${agg.rate}%`;
+            if (agg.rate === 0) cls += " hm-miss";
+            else if (agg.rate < 50) cls += " hm-1";
+            else if (agg.rate < 90) cls += " hm-2";
+            else cls += " hm-3";
+          }
+          html += `<div class="${cls}" title="${tip}"></div>`;
         }
-        html += `<div class="${cls}" title="${tip}"></div>`;
         cur.setDate(cur.getDate() + 1);
       }
       grid.innerHTML = html;
@@ -2655,79 +2899,11 @@
       }).join("");
     }
 
-    /* ================= 설정 & 거실 벽면용 QR코드 ================= */
+    /* ================= 설정 탭 ================= */
     function renderSettings() {
-      const urlInput = document.getElementById("qrUrlInput");
-      if (!urlInput.value) {
-        urlInput.value = window.location.href.split("#")[0];
-      }
-      generateQR();
-
       document.getElementById("nameDad").value = appState.members[0].name;
       document.getElementById("nameMom").value = appState.members[1].name;
       document.getElementById("nameKid").value = appState.members[2].name;
-    }
-
-    function generateQR() {
-      const url = document.getElementById("qrUrlInput").value.trim() || window.location.href;
-      const wrap = document.getElementById("qrCanvasWrap");
-      wrap.innerHTML = "";
-      document.getElementById("qrUrlPreview").textContent = url;
-      new QRCode(wrap, {
-        text: url,
-        width: 180,
-        height: 180,
-        colorDark: "#111827",
-        colorLight: "#FFFFFF",
-        correctLevel: QRCode.CorrectLevel.H
-      });
-    }
-
-    function downloadQRCard() {
-      const qrCanvas = document.querySelector("#qrCanvasWrap canvas");
-      const qrImg = document.querySelector("#qrCanvasWrap img");
-      const source = qrCanvas || qrImg;
-      if (!source) {
-        showToast("QR코드를 먼저 생성해 주세요.");
-        return;
-      }
-
-      const canvas = document.createElement("canvas");
-      canvas.width = 640;
-      canvas.height = 820;
-      const ctx = canvas.getContext("2d");
-
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = "#2563EB";
-      ctx.lineWidth = 14;
-      ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
-
-      ctx.fillStyle = "#111827";
-      ctx.textAlign = "center";
-      ctx.font = "bold 44px 'NexonLv2Gothic', sans-serif";
-      ctx.fillText("이니가족 홈트레이닝", canvas.width / 2, 122);
-
-      ctx.fillStyle = "#2563EB";
-      ctx.font = "bold 24px 'NexonLv2Gothic', sans-serif";
-      ctx.fillText("매일 저녁 30분 · 가족 건강 챌린지", canvas.width / 2, 172);
-
-      ctx.drawImage(source, (canvas.width - 380) / 2, 225, 380, 380);
-
-      ctx.fillStyle = "#334155";
-      ctx.font = "bold 24px 'NexonLv2Gothic', sans-serif";
-      ctx.fillText("스마트폰 카메라로 스캔해 바로 시작하세요!", canvas.width / 2, 685);
-
-      ctx.fillStyle = "#64748B";
-      ctx.font = "18px 'NexonLv2Gothic', sans-serif";
-      ctx.fillText("최초 접속 비밀번호: " + appState.password, canvas.width / 2, 732);
-
-      const link = document.createElement("a");
-      link.download = "이니가족_홈트레이닝_거실QR.png";
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-      showToast("거실 부착용 QR 이미지가 저장되었습니다!");
     }
 
     function saveMemberNames() {
@@ -2786,7 +2962,7 @@
     }
 
     function resetAllData() {
-      if (!confirm("모든 운동 기록과 주간 계획을 초기화할까요? (복구 불가)")) return;
+      if (!confirm("모든 운동 기록, 외식권 내역, 주간 계획을 초기화할까요? (복구 불가)")) return;
       appState = getDefaultState();
       saveState();
       renderAll();
@@ -2809,7 +2985,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function renderAll() {
