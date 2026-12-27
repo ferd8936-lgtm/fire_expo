@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#FFFFFF" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="이니가족 홈트레이닝" />
   <title>이니가족 홈트레이닝</title>
 
   <!-- Chart.js CDN -->
@@ -55,13 +59,18 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
     body {
       font-family: var(--font-body);
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      min-height: 100dvh;
-      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -86,7 +95,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
     }
     #lockScreen.hidden {
       display: none;
@@ -176,13 +185,21 @@
       background: #FFFFFF;
     }
 
-    /* ================= 앱 메인 컨테이너 ================= */
+    /* ================= 앱 메인 컨테이너 (스마트폰 화면 꽉 채움) ================= */
     .app-shell {
-      max-width: 480px;
+      width: 100%;
+      max-width: 540px;
       margin: 0 auto;
       min-height: 100dvh;
-      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
       position: relative;
+    }
+
+    @media (max-width: 600px) {
+      .app-shell,
+      .bottom-nav {
+        max-width: 100%;
+      }
     }
 
     /* 상단 헤더 (심플) */
@@ -192,7 +209,7 @@
       z-index: 50;
       background: #FFFFFF;
       border-bottom: 1px solid var(--border);
-      padding: 16px 20px;
+      padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -232,7 +249,7 @@
     /* 탭 뷰 */
     .tab-view {
       display: none;
-      padding: 16px 16px 24px;
+      padding: 14px 14px 20px;
     }
     .tab-view.active {
       display: block;
@@ -428,47 +445,57 @@
     }
     .btn-secondary-lg:active { background: var(--primary-soft); }
 
-    /* ================= 모달 (외식권 사용 / 내역 / 사유 / 종료확인) ================= */
+    /* ================= 모달 (외식권 사용 / 내역 / 사유 / 이름변경 / 종료확인) ================= */
     .modal-backdrop {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
       z-index: 6000;
       background: rgba(15, 23, 42, 0.55);
       display: none;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
-      padding: 12px;
+      padding: 16px;
+      overflow-y: auto;
     }
     .modal-backdrop.open {
       display: flex;
     }
     .modal-sheet {
       width: 100%;
-      max-width: 480px;
-      max-height: 85dvh;
+      max-width: 420px;
+      max-height: 86dvh;
       overflow-y: auto;
+      overflow-x: hidden;
       background: #FFFFFF;
       border-radius: 20px;
-      padding: 20px;
+      padding: 20px 18px;
       box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
     }
     .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 16px;
     }
     .modal-title {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
+      line-height: 1.3;
     }
     .modal-close {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--sub);
       padding: 6px 12px;
       background: #F1F5F9;
       border-radius: 10px;
+      flex-shrink: 0;
     }
     .history-right {
       display: flex;
@@ -486,7 +513,7 @@
       color: #FFFFFF;
       display: none;
       flex-direction: column;
-      padding: 18px 20px calc(24px + env(safe-area-inset-bottom));
+      padding: calc(18px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
       overflow-y: auto;
     }
     #timerOverlay.open {
@@ -657,9 +684,11 @@
       font-size: 15px;
       font-weight: 700;
       color: var(--text);
+      flex-shrink: 0;
     }
     .date-input {
       flex: 1;
+      min-width: 0;
       text-align: center;
       font-size: 16px;
       font-weight: 700;
@@ -680,7 +709,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 10px;
     }
     .m-tab {
       padding: 12px 8px;
@@ -694,10 +723,17 @@
       justify-content: center;
       gap: 5px;
       border: 2px solid transparent;
+      user-select: none;
     }
     .m-tab.active-dad { background: var(--dad-soft); color: var(--dad); border-color: var(--dad); }
     .m-tab.active-mom { background: var(--mom-soft); color: var(--mom); border-color: var(--mom); }
     .m-tab.active-kid { background: var(--kid-soft); color: var(--kid); border-color: var(--kid); }
+    .plan-name-hint {
+      font-size: 12px;
+      color: var(--sub);
+      text-align: center;
+      margin-bottom: 14px;
+    }
 
     .ex-check-row {
       display: flex;
@@ -748,7 +784,7 @@
     .quick-all-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 14px;
+      margin: 6px 0 14px;
     }
     .quick-all-btn {
       flex: 1;
@@ -811,13 +847,20 @@
       accent-color: var(--primary);
     }
     .text-input {
+      display: block;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       padding: 12px 14px;
       border-radius: 10px;
       border: 1.5px solid var(--border);
       font-size: 15px;
       background: #FFFFFF;
       color: var(--text);
+    }
+    input[type="date"].text-input {
+      -webkit-appearance: none;
+      appearance: none;
     }
     .text-input:focus {
       border-color: var(--primary);
@@ -837,6 +880,7 @@
 
     /* ================= 주간 계획 탭 (심플) ================= */
     .form-group {
+      width: 100%;
       margin-bottom: 14px;
     }
     .form-label {
@@ -859,6 +903,7 @@
       border: 1.5px solid var(--border);
       font-size: 14px;
       width: 100%;
+      min-width: 0;
     }
     .btn-del-ex {
       width: 36px;
@@ -1111,7 +1156,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 480px;
+      max-width: 540px;
       background: #FFFFFF;
       border-top: 1px solid var(--border);
       display: grid;
@@ -1195,7 +1240,7 @@
   <div class="modal-backdrop" id="voucherUseModal">
     <div class="modal-sheet">
       <div class="modal-head">
-        <div class="modal-title">🍽 외식권 사용(차감) 기록</div>
+        <div class="modal-title">🍽 외식권 사용(차감)</div>
         <button class="modal-close" onclick="closeModal('voucherUseModal')">닫기</button>
       </div>
       <div style="background:var(--primary-soft); color:var(--primary); padding:11px 14px; border-radius:12px; font-size:14px; font-weight:700; margin-bottom:14px;">
@@ -1245,6 +1290,25 @@
     </div>
   </div>
 
+  <!-- ================= 가족 이름 변경 모달 (주간계획 이름 2번 터치) ================= -->
+  <div class="modal-backdrop" id="memberNameModal">
+    <div class="modal-sheet" style="max-width:340px;">
+      <div class="modal-head">
+        <div class="modal-title" id="memberNameModalTitle">이름 변경</div>
+        <button class="modal-close" onclick="closeModal('memberNameModal')">닫기</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">새로운 이름을 입력해 주세요</label>
+        <input type="text" class="text-input" id="editMemberNameInput" maxlength="10" placeholder="이름 입력"
+               onkeydown="if(event.key==='Enter') saveSingleMemberName()" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn-outline" onclick="closeModal('memberNameModal')">취소</button>
+        <button class="btn-save-full" style="margin-top:0; padding:12px;" onclick="saveSingleMemberName()">저장</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= 불가피한 사유 상세 모달 ================= -->
   <div class="modal-backdrop" id="excusedDetailModal">
     <div class="modal-sheet">
@@ -1257,11 +1321,11 @@
   </div>
 
   <!-- ================= 앱 종료 확인 모달 ================= -->
-  <div class="modal-backdrop" id="exitConfirmModal" style="align-items:center;">
+  <div class="modal-backdrop" id="exitConfirmModal">
     <div class="modal-sheet" style="max-width:340px; text-align:center;">
       <div style="font-size:18px; font-weight:700; margin-bottom:8px;">이니가족 홈트레이닝</div>
       <div style="font-size:14px; color:var(--sub); margin-bottom:20px; line-height:1.5;">
-        페이지를 빠져나가시겠습니까?
+        웹사이트에서 완전히 빠져나가시겠습니까?
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <button class="btn-outline" onclick="cancelAppExit()">취소</button>
@@ -1312,7 +1376,7 @@
         <div class="brand-icon">💪</div>
         <div>
           <div class="brand-title">이니가족 홈트레이닝</div>
-          <div class="brand-sub" id="headerDateLabel">평일 저녁 30분 홈트 (토·일 롤러스케이트)</div>
+          <div class="brand-sub" id="headerDateLabel">평일 저녁 30분 홈트</div>
         </div>
       </div>
       <div class="sync-pill local" id="syncStatusPill">
@@ -1427,29 +1491,8 @@
       </div>
     </section>
 
-    <!-- 3. 주간 계획 탭 (심플 + 가족 이름 변경) -->
+    <!-- 3. 주간 계획 탭 (이름 2번 터치 변경 팝업) -->
     <section id="tabPlan" class="tab-view">
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">가족 이름 설정</div>
-        </div>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px;">
-          <div>
-            <label class="form-label">구성원 1</label>
-            <input type="text" class="text-input" id="nameDad" />
-          </div>
-          <div>
-            <label class="form-label">구성원 2</label>
-            <input type="text" class="text-input" id="nameMom" />
-          </div>
-          <div>
-            <label class="form-label">구성원 3</label>
-            <input type="text" class="text-input" id="nameKid" />
-          </div>
-        </div>
-        <button class="btn-outline" style="width:100%;" onclick="saveMemberNames()">이름 변경 저장</button>
-      </div>
-
       <div class="card">
         <div class="card-head">
           <div class="card-title">주간 운동 계획 (월~금)</div>
@@ -1463,6 +1506,8 @@
         </div>
 
         <div class="member-tabs" id="planMemberTabs"></div>
+        <div class="plan-name-hint">※ 이름을 2번 누르면 가족 이름을 변경할 수 있어요</div>
+
         <div style="display:grid; grid-template-columns:1.5fr 72px 58px 36px; gap:6px; font-size:12px; color:var(--sub); margin-bottom:6px; padding:0 4px;">
           <span>운동 종목</span>
           <span>일일 목표</span>
@@ -1592,6 +1637,13 @@
     let currentVoucherHistoryTab = "usage";
     let currentExcusedDetails = [];
     let isExitingApp = false;
+    let backGuardDepth = 0;
+    let backGuardArmed = false;
+    let fullscreenRequested = false;
+
+    let editingMemberId = null;
+    let lastPlanTabTapId = null;
+    let lastPlanTabTapTime = 0;
 
     // 타이머 상태 (30분 = 1800초)
     const TIMER_TOTAL_SEC = 30 * 60;
@@ -1639,6 +1691,47 @@
     }
 
     let appState = loadLocalState();
+
+    /* ================= PWA 전체화면 매니페스트 & 전체화면 전환 ================= */
+    function injectWebAppManifest() {
+      try {
+        const manifest = {
+          name: "이니가족 홈트레이닝",
+          short_name: "이니가족 홈트",
+          start_url: window.location.href.split("#")[0],
+          display: "fullscreen",
+          background_color: "#F5F7FA",
+          theme_color: "#FFFFFF",
+          orientation: "portrait"
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    }
+
+    function tryEnterFullscreen() {
+      if (fullscreenRequested) return;
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+                           window.matchMedia("(display-mode: fullscreen)").matches ||
+                           window.navigator.standalone === true;
+      if (isStandalone || document.fullscreenElement) {
+        fullscreenRequested = true;
+        return;
+      }
+      const el = document.documentElement;
+      try {
+        if (el.requestFullscreen) {
+          fullscreenRequested = true;
+          el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+        } else if (el.webkitRequestFullscreen) {
+          fullscreenRequested = true;
+          el.webkitRequestFullscreen();
+        }
+      } catch (e) {}
+    }
 
     /* ================= 날짜 유틸 (평일 월~금 기준, 토·일 제외) ================= */
     function formatDate(d) {
@@ -2150,9 +2243,7 @@
       const tw = summary.thisWeek;
 
       document.getElementById("headerDateLabel").textContent =
-        isWeekday(today)
-          ? `${today.replace(/-/g, ".")} (${getKoreanDayName(today)}) · 저녁 30분 홈트`
-          : `${today.replace(/-/g, ".")} (${getKoreanDayName(today)}) · 주말 롤러스케이트 데이 🛼`;
+        `${today.replace(/-/g, ".")} (${getKoreanDayName(today)}) · 평일 저녁 30분 홈트`;
 
       // ① 최상단 외식권 현황
       document.getElementById("homeVoucherAvail").textContent = summary.available;
@@ -2169,15 +2260,17 @@
 
       const badgeEl = document.getElementById("homeWeekBadge");
       if (tw.tier === "perfect") {
+        badgeEl.style.display = "inline-block";
         badgeEl.textContent = "완벽 달성 (+2)";
         badgeEl.className = "badge badge-green";
       } else if (tw.tier === "excused") {
+        badgeEl.style.display = "inline-block";
         badgeEl.textContent = "사유 포함 달성 (+1)";
         badgeEl.className = "badge badge-green";
       } else if (!isWeekday(today)) {
-        badgeEl.textContent = "주말 휴식 🛼";
-        badgeEl.className = "badge badge-warn";
+        badgeEl.style.display = "none";
       } else {
+        badgeEl.style.display = "inline-block";
         badgeEl.textContent = "진행 중";
         badgeEl.className = "badge badge-blue";
       }
@@ -2550,7 +2643,7 @@
       renderHome();
     }
 
-    /* ================= 주간 계획 설정 탭 (심플 + 가족 이름 변경) ================= */
+    /* ================= 주간 계획 설정 탭 (이름 2번 터치 변경 팝업) ================= */
     function shiftPlanWeek(diffDays) {
       currentPlanWeekMonday = addDays(currentPlanWeekMonday, diffDays);
       loadPlanIntoEditor();
@@ -2568,18 +2661,58 @@
 
       renderPlanMemberTabs();
       renderPlanExerciseRows();
-      document.getElementById("nameDad").value = appState.members[0].name;
-      document.getElementById("nameMom").value = appState.members[1].name;
-      document.getElementById("nameKid").value = appState.members[2].name;
     }
 
     function renderPlanMemberTabs() {
       const wrap = document.getElementById("planMemberTabs");
       wrap.innerHTML = appState.members.map(m => `
-        <button class="m-tab ${currentPlanMember === m.id ? `active-${m.id}` : ""}" onclick="switchPlanMember('${m.id}')">
+        <button class="m-tab ${currentPlanMember === m.id ? `active-${m.id}` : ""}" onclick="handlePlanMemberClick('${m.id}')">
           ${m.emoji} ${escapeHtml(m.name)}
         </button>
       `).join("");
+    }
+
+    function handlePlanMemberClick(id) {
+      const now = Date.now();
+      if (lastPlanTabTapId === id && (now - lastPlanTabTapTime) <= 500) {
+        lastPlanTabTapId = null;
+        lastPlanTabTapTime = 0;
+        openMemberNameModal(id);
+        return;
+      }
+      lastPlanTabTapId = id;
+      lastPlanTabTapTime = now;
+      switchPlanMember(id);
+    }
+
+    function openMemberNameModal(id) {
+      const member = appState.members.find(m => m.id === id);
+      if (!member) return;
+      editingMemberId = id;
+      document.getElementById("memberNameModalTitle").textContent = `${member.emoji} 이름 변경`;
+      const input = document.getElementById("editMemberNameInput");
+      input.value = member.name;
+      document.getElementById("memberNameModal").classList.add("open");
+      setTimeout(() => {
+        input.focus();
+        input.select();
+      }, 60);
+    }
+
+    function saveSingleMemberName() {
+      if (!editingMemberId) return;
+      const member = appState.members.find(m => m.id === editingMemberId);
+      if (!member) return;
+      const newName = document.getElementById("editMemberNameInput").value.trim();
+      if (!newName) {
+        showToast("이름을 입력해 주세요.");
+        return;
+      }
+      member.name = newName;
+      editingMemberId = null;
+      closeModal("memberNameModal");
+      saveState();
+      renderAll();
     }
 
     function syncCurrentPlanInputsToTemp() {
@@ -2599,6 +2732,7 @@
     }
 
     function switchPlanMember(id) {
+      if (currentPlanMember === id) return;
       syncCurrentPlanInputsToTemp();
       currentPlanMember = id;
       renderPlanMemberTabs();
@@ -2640,14 +2774,6 @@
       appState.weeklyPlans[currentPlanWeekMonday] = JSON.parse(JSON.stringify(tempPlanData));
       saveState();
       renderHome();
-    }
-
-    function saveMemberNames() {
-      appState.members[0].name = document.getElementById("nameDad").value.trim() || "아빠";
-      appState.members[1].name = document.getElementById("nameMom").value.trim() || "엄마";
-      appState.members[2].name = document.getElementById("nameKid").value.trim() || "이니";
-      saveState();
-      renderAll();
     }
 
     /* ================= 기간별 실적 통계 대시보드 (기간 전체 평일 기준, 토·일 제외) ================= */
@@ -2939,13 +3065,27 @@
     }
 
     /* ================= 스마트폰 뒤로 가기 제어 ================= */
+    function armBackButtonGuard() {
+      if (backGuardArmed) return;
+      backGuardArmed = true;
+      history.pushState({ appGuard: "armed" }, "");
+      backGuardDepth++;
+    }
+
     function setupBackButtonGuard() {
       history.replaceState({ appGuard: "base" }, "");
       history.pushState({ appGuard: "active" }, "");
+      backGuardDepth = 1;
+
+      document.addEventListener("pointerdown", armBackButtonGuard, { once: true, passive: true });
+      document.addEventListener("click", () => {
+        armBackButtonGuard();
+        tryEnterFullscreen();
+      }, { once: true, passive: true });
 
       window.addEventListener("popstate", () => {
         if (isExitingApp) return;
-        history.pushState({ appGuard: "active" }, "");
+        history.pushState({ appGuard: backGuardArmed ? "armed" : "active" }, "");
 
         const exitModal = document.getElementById("exitConfirmModal");
         if (exitModal.classList.contains("open")) {
@@ -2977,11 +3117,16 @@
     function confirmAppExit() {
       isExitingApp = true;
       document.getElementById("exitConfirmModal").classList.remove("open");
-      history.go(-2);
+      history.go(-backGuardDepth);
+      setTimeout(() => {
+        history.back();
+        window.close();
+      }, 80);
     }
 
     /* ================= 초기화 ================= */
     window.addEventListener("DOMContentLoaded", () => {
+      injectWebAppManifest();
       checkAutoLogin();
       document.getElementById("recordDateInput").value = getTodayStr();
       renderHome();
