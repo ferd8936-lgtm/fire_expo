@@ -428,7 +428,7 @@
     }
     .btn-secondary-lg:active { background: var(--primary-soft); }
 
-    /* ================= 모달 (외식권 사용 / 내역) ================= */
+    /* ================= 모달 (외식권 사용 / 내역 / 사유 / 종료확인) ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -469,29 +469,6 @@
       padding: 6px 12px;
       background: #F1F5F9;
       border-radius: 10px;
-    }
-    .history-section-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--sub);
-      margin: 14px 0 8px;
-    }
-    .history-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 12px;
-      border-radius: 12px;
-      background: #F8FAFC;
-      border: 1px solid var(--border);
-      margin-bottom: 8px;
-      font-size: 14px;
-    }
-    .history-meta {
-      font-size: 12px;
-      color: var(--sub);
-      margin-top: 2px;
     }
     .history-right {
       display: flex;
@@ -989,6 +966,17 @@
       color: var(--sub);
       margin-top: 3px;
     }
+    .kpi-sub-link {
+      margin-top: 4px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .kpi-sub-link:active { opacity: 0.8; }
 
     .chart-wrap {
       position: relative;
@@ -996,67 +984,6 @@
       width: 100%;
     }
 
-    /* 연간 잔디 히트맵 (평일 월~금 5행) */
-    .heatmap-scroll {
-      overflow-x: auto;
-      padding-bottom: 6px;
-    }
-    .heatmap-grid {
-      display: grid;
-      grid-template-rows: repeat(5, 12px);
-      grid-auto-flow: column;
-      grid-auto-columns: 12px;
-      gap: 3px;
-      width: max-content;
-    }
-    .hm-cell {
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-      background: #EBEDF0;
-    }
-    .hm-1 { background: #C6F6D5; }
-    .hm-2 { background: #68D391; }
-    .hm-3 { background: #2F855A; }
-    .hm-miss { background: #FECACA; }
-    .hm-legend {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--sub);
-      margin-top: 8px;
-    }
-
-    /* 미달성 사유 막대 */
-    .reason-stat-row {
-      margin-bottom: 10px;
-    }
-    .reason-stat-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 14px;
-      margin-bottom: 4px;
-    }
-    .reason-bar-bg {
-      height: 8px;
-      background: #F1F5F9;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .reason-bar-fill {
-      height: 100%;
-      background: #EF4444;
-      border-radius: 999px;
-    }
-
-    /* ================= 설정 탭 ================= */
-    .setting-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
     .btn-outline {
       padding: 12px 14px;
       border-radius: 10px;
@@ -1067,13 +994,117 @@
       font-weight: 700;
       white-space: nowrap;
     }
-    .btn-danger-outline {
-      border-color: #FECACA;
-      color: var(--danger);
-      background: var(--danger-soft);
+
+    /* 외식권 내역 보기 팝업 UI */
+    .vh-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .vh-summary-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .vh-summary-box.highlight {
+      background: var(--success-soft);
+      border-color: #A7F3D0;
+    }
+    .vh-summary-label {
+      font-size: 12px;
+      color: var(--sub);
+      margin-bottom: 4px;
+    }
+    .vh-summary-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .vh-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #E2E8F0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .vh-tab {
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sub);
+      text-align: center;
+    }
+    .vh-tab.active {
+      background: #FFFFFF;
+      color: var(--primary);
+    }
+    .vh-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .vh-item.current-week {
+      background: var(--primary-soft);
+      border-color: #BFDBFE;
+    }
+    .vh-item-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .vh-item-sub {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 3px;
+    }
+    .vh-empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--sub);
+      font-size: 14px;
+      background: #F8FAFC;
+      border-radius: 14px;
     }
 
-    /* ================= 하단 네비게이션 ================= */
+    /* 불가피한 사유 상세 항목 */
+    .excused-item {
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      margin-bottom: 9px;
+    }
+    .excused-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .excused-date {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .excused-memo {
+      font-size: 13px;
+      color: var(--sub);
+      line-height: 1.45;
+    }
+
+    /* ================= 하단 네비게이션 (4탭) ================= */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1084,7 +1115,7 @@
       background: #FFFFFF;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
       z-index: 100;
     }
@@ -1190,16 +1221,52 @@
   <div class="modal-backdrop" id="voucherHistoryModal">
     <div class="modal-sheet">
       <div class="modal-head">
-        <div class="modal-title">🧾 외식권 내역</div>
+        <div class="modal-title">🍽 외식권 내역</div>
         <button class="modal-close" onclick="closeModal('voucherHistoryModal')">닫기</button>
       </div>
-      <div id="voucherHistorySummary" style="background:#F8FAFC; border:1px solid var(--border); padding:12px 14px; border-radius:12px; font-size:13px; color:var(--sub); margin-bottom:10px;"></div>
 
-      <div class="history-section-title">사용(차감) 내역</div>
-      <div id="voucherUsageList"></div>
+      <div class="vh-summary-grid" id="voucherHistorySummary"></div>
 
-      <div class="history-section-title">주별 획득 내역 (다음 주 월요일부터 사용)</div>
-      <div id="voucherEarnedList"></div>
+      <div class="vh-tabs">
+        <button class="vh-tab active" id="vhTabUsage" onclick="switchVoucherHistoryTab('usage')">사용 내역</button>
+        <button class="vh-tab" id="vhTabEarned" onclick="switchVoucherHistoryTab('earned')">획득 내역</button>
+      </div>
+
+      <div id="voucherUsagePane">
+        <div id="voucherUsageList"></div>
+      </div>
+
+      <div id="voucherEarnedPane" style="display:none;">
+        <div style="font-size:12px; color:var(--sub); margin-bottom:10px;">
+          • 주별 획득 외식권은 다음 주 월요일부터 사용할 수 있습니다.
+        </div>
+        <div id="voucherEarnedList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 불가피한 사유 상세 모달 ================= -->
+  <div class="modal-backdrop" id="excusedDetailModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">📌 불가피한 사유 내역</div>
+        <button class="modal-close" onclick="closeModal('excusedDetailModal')">닫기</button>
+      </div>
+      <div id="excusedDetailList"></div>
+    </div>
+  </div>
+
+  <!-- ================= 앱 종료 확인 모달 ================= -->
+  <div class="modal-backdrop" id="exitConfirmModal" style="align-items:center;">
+    <div class="modal-sheet" style="max-width:340px; text-align:center;">
+      <div style="font-size:18px; font-weight:700; margin-bottom:8px;">이니가족 홈트레이닝</div>
+      <div style="font-size:14px; color:var(--sub); margin-bottom:20px; line-height:1.5;">
+        페이지를 빠져나가시겠습니까?
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn-outline" onclick="cancelAppExit()">취소</button>
+        <button class="btn-save-full" style="margin-top:0; padding:12px;" onclick="confirmAppExit()">확인</button>
+      </div>
     </div>
   </div>
 
@@ -1360,8 +1427,29 @@
       </div>
     </section>
 
-    <!-- 3. 주간 계획 탭 (심플) -->
+    <!-- 3. 주간 계획 탭 (심플 + 가족 이름 변경) -->
     <section id="tabPlan" class="tab-view">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">가족 이름 설정</div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px;">
+          <div>
+            <label class="form-label">구성원 1</label>
+            <input type="text" class="text-input" id="nameDad" />
+          </div>
+          <div>
+            <label class="form-label">구성원 2</label>
+            <input type="text" class="text-input" id="nameMom" />
+          </div>
+          <div>
+            <label class="form-label">구성원 3</label>
+            <input type="text" class="text-input" id="nameKid" />
+          </div>
+        </div>
+        <button class="btn-outline" style="width:100%;" onclick="saveMemberNames()">이름 변경 저장</button>
+      </div>
+
       <div class="card">
         <div class="card-head">
           <div class="card-title">주간 운동 계획 (월~금)</div>
@@ -1411,7 +1499,7 @@
         <div class="kpi-card">
           <div class="kpi-label">기간 평균 달성률</div>
           <div class="kpi-val" id="kpiRate">0%</div>
-          <div class="kpi-sub" id="kpiRateSub">평일 기록 0건 기준</div>
+          <div class="kpi-sub" id="kpiRateSub">전체 평일 5일 기준</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">목표 달성 여부</div>
@@ -1421,7 +1509,7 @@
         <div class="kpi-card">
           <div class="kpi-label">달성 / 전체 종목</div>
           <div class="kpi-val" id="kpiItemCount">0 / 0</div>
-          <div class="kpi-sub" id="kpiExcusedSub">불가피한 사유 0건</div>
+          <button type="button" class="kpi-sub-link" id="kpiExcusedSub" onclick="openExcusedDetailModal()">불가피한 사유 인정 0건 ›</button>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">누적 운동량 합계</div>
@@ -1440,87 +1528,9 @@
           <canvas id="statsChart"></canvas>
         </div>
       </div>
-
-      <!-- 연간 운동 잔디 (평일 월~금) -->
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">연간 평일 운동 잔디 (<span id="heatmapYearLabel">2026</span>년)</div>
-        </div>
-        <div class="heatmap-scroll">
-          <div class="heatmap-grid" id="heatmapGrid"></div>
-        </div>
-        <div class="hm-legend">
-          <span>미기록</span>
-          <span class="hm-cell"></span>
-          <span>미달성</span>
-          <span class="hm-cell hm-miss"></span>
-          <span>달성도</span>
-          <span class="hm-cell hm-1"></span>
-          <span class="hm-cell hm-2"></span>
-          <span class="hm-cell hm-3"></span>
-        </div>
-      </div>
-
-      <!-- 미달성 사유 통계 -->
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">주요 미달성 사유</div>
-        </div>
-        <div id="reasonStatsWrap"></div>
-      </div>
     </section>
 
-    <!-- 5. 설정 탭 (QR 내용 삭제) -->
-    <section id="tabSettings" class="tab-view">
-      <!-- 가족 이름 설정 -->
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">가족 이름 설정</div>
-        </div>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px;">
-          <div>
-            <label class="form-label">구성원 1</label>
-            <input type="text" class="text-input" id="nameDad" />
-          </div>
-          <div>
-            <label class="form-label">구성원 2</label>
-            <input type="text" class="text-input" id="nameMom" />
-          </div>
-          <div>
-            <label class="form-label">구성원 3</label>
-            <input type="text" class="text-input" id="nameKid" />
-          </div>
-        </div>
-        <button class="btn-outline" style="width:100%;" onclick="saveMemberNames()">이름 변경 저장</button>
-      </div>
-
-      <!-- 비밀번호 & 백업 관리 -->
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">비밀번호 및 데이터 관리</div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">접속 비밀번호 변경 (숫자 4자리 · 최초 7102)</label>
-          <div class="setting-row">
-            <input type="password" inputmode="numeric" maxlength="4" class="text-input" id="newPasswordInput" placeholder="새 숫자 4자리" />
-            <button class="btn-outline" onclick="changePassword()">변경</button>
-          </div>
-        </div>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
-          <button class="btn-outline" onclick="exportBackup()">백업 파일 저장</button>
-          <button class="btn-outline" onclick="document.getElementById('importFileInput').click()">백업 불러오기</button>
-          <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importBackup(event)" />
-        </div>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-          <button class="btn-outline" onclick="logoutAutoLogin()">이 기기 잠금</button>
-          <button class="btn-outline btn-danger-outline" onclick="resetAllData()">전체 초기화</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 하단 네비게이션 -->
+    <!-- 하단 네비게이션 (4탭) -->
     <nav class="bottom-nav">
       <button class="nav-item active" data-tab="tabHome" onclick="switchTab('tabHome')">
         <span class="nav-icon">🏠</span>
@@ -1537,10 +1547,6 @@
       <button class="nav-item" data-tab="tabStats" onclick="switchTab('tabStats')">
         <span class="nav-icon">📊</span>
         <span>실적통계</span>
-      </button>
-      <button class="nav-item" data-tab="tabSettings" onclick="switchTab('tabSettings')">
-        <span class="nav-icon">⚙️</span>
-        <span>설정</span>
       </button>
     </nav>
   </div>
@@ -1583,6 +1589,9 @@
     let statsPeriod = "week"; // week, month, quarter, half, year
     let statsMemberFilter = "all"; // all, dad, mom, kid
     let statsAnchorDate = new Date();
+    let currentVoucherHistoryTab = "usage";
+    let currentExcusedDetails = [];
+    let isExitingApp = false;
 
     // 타이머 상태 (30분 = 1800초)
     const TIMER_TOTAL_SEC = 30 * 60;
@@ -2034,20 +2043,43 @@
       document.getElementById("voucherHistoryModal").classList.add("open");
     }
 
+    function switchVoucherHistoryTab(tab) {
+      currentVoucherHistoryTab = tab;
+      document.getElementById("vhTabUsage").classList.toggle("active", tab === "usage");
+      document.getElementById("vhTabEarned").classList.toggle("active", tab === "earned");
+      document.getElementById("voucherUsagePane").style.display = tab === "usage" ? "block" : "none";
+      document.getElementById("voucherEarnedPane").style.display = tab === "earned" ? "block" : "none";
+    }
+
     function renderVoucherHistoryModal() {
       const summary = getVoucherSummary();
-      document.getElementById("voucherHistorySummary").innerHTML =
-        `누적 획득 <strong>${summary.totalEarned}개</strong> · 누적 사용 <strong>${summary.totalUsed}개</strong> · 현재 보유 <strong style="color:var(--success);">${summary.available}개</strong>`;
+      document.getElementById("voucherHistorySummary").innerHTML = `
+        <div class="vh-summary-box">
+          <div class="vh-summary-label">누적 획득</div>
+          <div class="vh-summary-val">${summary.totalEarned}개</div>
+        </div>
+        <div class="vh-summary-box">
+          <div class="vh-summary-label">누적 사용</div>
+          <div class="vh-summary-val" style="color:var(--danger);">${summary.totalUsed}개</div>
+        </div>
+        <div class="vh-summary-box highlight">
+          <div class="vh-summary-label">현재 보유</div>
+          <div class="vh-summary-val" style="color:var(--success);">${summary.available}개</div>
+        </div>
+      `;
+
+      document.getElementById("vhTabUsage").textContent = `사용 내역 (${summary.usages.length})`;
+      document.getElementById("vhTabEarned").textContent = `획득 내역 (${summary.earnedHistory.length + 1})`;
 
       const usageWrap = document.getElementById("voucherUsageList");
       if (summary.usages.length === 0) {
-        usageWrap.innerHTML = `<div style="text-align:center; padding:14px; color:var(--sub); font-size:13px;">아직 사용한 외식권 기록이 없습니다.</div>`;
+        usageWrap.innerHTML = `<div class="vh-empty">아직 사용한 외식권 기록이 없습니다.</div>`;
       } else {
         usageWrap.innerHTML = summary.usages.map(u => `
-          <div class="history-item">
+          <div class="vh-item">
             <div>
-              <div style="font-weight:700;">${escapeHtml(u.memo)}</div>
-              <div class="history-meta">${u.date}</div>
+              <div class="vh-item-title">${escapeHtml(u.memo)}</div>
+              <div class="vh-item-sub">${u.date}</div>
             </div>
             <div class="history-right">
               <span class="badge badge-red">-${u.count}개</span>
@@ -2060,29 +2092,30 @@
       const earnedWrap = document.getElementById("voucherEarnedList");
       const tw = summary.thisWeek;
       let earnedHtml = `
-        <div class="history-item" style="background:var(--primary-soft); border-color:#BFDBFE;">
+        <div class="vh-item current-week">
           <div>
-            <div style="font-weight:700;">이번 주 (${tw.weekMonday.slice(5).replace("-", "/")} ~ ${tw.weekFriday.slice(5).replace("-", "/")})</div>
-            <div class="history-meta">진행 중 · 다음 주 월요일부터 사용 가능</div>
+            <div class="vh-item-title">이번 주 (${tw.weekMonday.slice(5).replace("-", "/")} ~ ${tw.weekFriday.slice(5).replace("-", "/")})</div>
+            <div class="vh-item-sub">진행 중 · 다음 주 월요일부터 사용 가능</div>
           </div>
           <span class="badge badge-blue">예정 ${tw.expectedTotal}개</span>
         </div>
       `;
 
       if (summary.earnedHistory.length === 0) {
-        earnedHtml += `<div style="text-align:center; padding:12px; color:var(--sub); font-size:13px;">지난 주 완료 내역이 아직 없습니다.</div>`;
+        earnedHtml += `<div class="vh-empty">지난 주 완료 내역이 아직 없습니다.</div>`;
       } else {
         earnedHtml += summary.earnedHistory.map(ev => `
-          <div class="history-item">
+          <div class="vh-item">
             <div>
-              <div style="font-weight:700;">${ev.weekMonday.slice(5).replace("-", "/")} ~ ${ev.weekFriday.slice(5).replace("-", "/")}</div>
-              <div class="history-meta">${ev.statusText}</div>
+              <div class="vh-item-title">${ev.weekMonday.slice(5).replace("-", "/")} ~ ${ev.weekFriday.slice(5).replace("-", "/")}</div>
+              <div class="vh-item-sub">${ev.statusText}</div>
             </div>
             <span class="badge badge-green">+${ev.earned}개</span>
           </div>
         `).join("");
       }
       earnedWrap.innerHTML = earnedHtml;
+      switchVoucherHistoryTab(currentVoucherHistoryTab);
     }
 
     function closeModal(id) {
@@ -2101,7 +2134,6 @@
       if (tabId === "tabRecord") renderRecordForm();
       if (tabId === "tabPlan") loadPlanIntoEditor();
       if (tabId === "tabStats") renderStats();
-      if (tabId === "tabSettings") renderSettings();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -2518,7 +2550,7 @@
       renderHome();
     }
 
-    /* ================= 주간 계획 설정 탭 (심플) ================= */
+    /* ================= 주간 계획 설정 탭 (심플 + 가족 이름 변경) ================= */
     function shiftPlanWeek(diffDays) {
       currentPlanWeekMonday = addDays(currentPlanWeekMonday, diffDays);
       loadPlanIntoEditor();
@@ -2536,6 +2568,9 @@
 
       renderPlanMemberTabs();
       renderPlanExerciseRows();
+      document.getElementById("nameDad").value = appState.members[0].name;
+      document.getElementById("nameMom").value = appState.members[1].name;
+      document.getElementById("nameKid").value = appState.members[2].name;
     }
 
     function renderPlanMemberTabs() {
@@ -2607,7 +2642,15 @@
       renderHome();
     }
 
-    /* ================= 기간별 실적 통계 대시보드 (토·일 제외) ================= */
+    function saveMemberNames() {
+      appState.members[0].name = document.getElementById("nameDad").value.trim() || "아빠";
+      appState.members[1].name = document.getElementById("nameMom").value.trim() || "엄마";
+      appState.members[2].name = document.getElementById("nameKid").value.trim() || "이니";
+      saveState();
+      renderAll();
+    }
+
+    /* ================= 기간별 실적 통계 대시보드 (기간 전체 평일 기준, 토·일 제외) ================= */
     function setStatsPeriod(p) {
       statsPeriod = p;
       document.querySelectorAll("#statsPeriodPills .period-pill").forEach(el => {
@@ -2642,35 +2685,68 @@
       let excusedItems = 0;
       let totalReps = 0;
       let recordedEntries = 0;
-      const reasons = {};
+      const excusedDetails = [];
 
       dateList.forEach(dStr => {
         if (!isWeekday(dStr)) return; // 토·일 무조건 제외
+        const plan = getPlanForDate(dStr);
         const dayRec = appState.records[dStr];
-        if (!dayRec) return;
+
         memberIds.forEach(mId => {
-          const rec = dayRec[mId];
+          const rec = dayRec?.[mId];
+          const exList = (rec && rec.snapshot) ? rec.snapshot : (plan.exercises[mId] || []);
+          totalItems += exList.length;
+
           if (!rec || !rec.snapshot) return;
           recordedEntries++;
           const isExcused = rec.isExcused !== false && Boolean(rec.reason);
+          let memberExcusedCount = 0;
           rec.snapshot.forEach(ex => {
-            totalItems++;
             if (ex.status === "done") {
               doneItems++;
               totalReps += Number(ex.target) || 0;
             } else if (ex.status === "miss" && isExcused) {
               excusedItems++;
+              memberExcusedCount++;
             }
           });
-          if (rec.reason) {
-            reasons[rec.reason] = (reasons[rec.reason] || 0) + 1;
+          if (memberExcusedCount > 0) {
+            const member = appState.members.find(x => x.id === mId);
+            excusedDetails.push({
+              date: dStr,
+              dayName: getKoreanDayName(dStr),
+              memberName: member ? member.name : mId,
+              memberEmoji: member ? member.emoji : "",
+              reason: rec.reason || "",
+              memo: rec.memo || "",
+              count: memberExcusedCount
+            });
           }
         });
       });
 
-      const rate = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : null;
-      const coveredRate = totalItems > 0 ? Math.round(((doneItems + excusedItems) / totalItems) * 100) : null;
-      return { totalItems, doneItems, excusedItems, totalReps, recordedEntries, rate, coveredRate, reasons };
+      const rate = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+      const coveredRate = totalItems > 0 ? Math.round(((doneItems + excusedItems) / totalItems) * 100) : 0;
+      return { totalItems, doneItems, excusedItems, totalReps, recordedEntries, rate, coveredRate, excusedDetails };
+    }
+
+    function openExcusedDetailModal() {
+      const wrap = document.getElementById("excusedDetailList");
+      const sorted = [...currentExcusedDetails].sort((a, b) => b.date.localeCompare(a.date));
+      if (sorted.length === 0) {
+        wrap.innerHTML = `<div class="vh-empty">해당 기간에 불가피한 사유로 인정된 기록이 없습니다.</div>`;
+      } else {
+        wrap.innerHTML = sorted.map(item => `
+          <div class="excused-item">
+            <div class="excused-top">
+              <div class="excused-date">${item.date} (${item.dayName}) · ${item.memberEmoji} ${escapeHtml(item.memberName)}</div>
+              <span class="badge badge-warn">${escapeHtml(item.reason)}</span>
+            </div>
+            <div class="excused-memo">${item.memo ? escapeHtml(item.memo) : "추가 입력 내용 없음"}</div>
+          </div>
+        `).join("");
+      }
+      document.getElementById("excusedDetailModal").classList.add("open");
     }
 
     function getWeekdaysInRange(startStr, endStr) {
@@ -2755,12 +2831,13 @@
       document.getElementById("statsPeriodTitle").textContent = title;
 
       const summary = aggregateDates(allPeriodDates, memberIds);
-      const displayRate = summary.rate === null ? 0 : summary.rate;
+      currentExcusedDetails = summary.excusedDetails;
+      const displayRate = summary.rate;
 
       document.getElementById("kpiRate").textContent = `${displayRate}%`;
-      document.getElementById("kpiRateSub").textContent = `평일 기록 ${summary.recordedEntries}건 기준`;
+      document.getElementById("kpiRateSub").textContent = `전체 평일 ${allPeriodDates.length}일 기준`;
       document.getElementById("kpiItemCount").textContent = `${summary.doneItems} / ${summary.totalItems}`;
-      document.getElementById("kpiExcusedSub").textContent = `불가피한 사유 인정 ${summary.excusedItems}건`;
+      document.getElementById("kpiExcusedSub").textContent = `불가피한 사유 인정 ${summary.excusedItems}건 ›`;
       document.getElementById("kpiTotalReps").textContent = summary.totalReps.toLocaleString();
 
       const goalEl = document.getElementById("kpiGoalStatus");
@@ -2781,13 +2858,11 @@
       const labels = buckets.map(b => b.label);
       const values = buckets.map(b => {
         const agg = aggregateDates(b.dates, memberIds);
-        return agg.rate === null ? 0 : agg.rate;
+        return agg.rate;
       });
       const barColors = values.map(v => v === 100 ? "#059669" : v > 0 ? "#2563EB" : "#E2E8F0");
 
       renderStatsChart(labels, values, barColors);
-      renderHeatmap(y, memberIds);
-      renderReasonStats(summary.reasons);
     }
 
     function renderStatsChart(labels, values, colors) {
@@ -2836,139 +2911,6 @@
       });
     }
 
-    function renderHeatmap(year, memberIds) {
-      document.getElementById("heatmapYearLabel").textContent = year;
-      const grid = document.getElementById("heatmapGrid");
-      const start = new Date(year, 0, 1);
-      const end = new Date(year, 11, 31);
-
-      let firstWeekday = new Date(start);
-      while (firstWeekday.getDay() === 0 || firstWeekday.getDay() === 6) {
-        firstWeekday.setDate(firstWeekday.getDate() + 1);
-      }
-      const padStart = firstWeekday.getDay() - 1; // 월=0 ~ 금=4
-
-      let html = "";
-      for (let i = 0; i < padStart; i++) {
-        html += `<div class="hm-cell" style="background:transparent;"></div>`;
-      }
-
-      let cur = new Date(firstWeekday);
-      while (cur <= end) {
-        const day = cur.getDay();
-        if (day >= 1 && day <= 5) {
-          const dStr = formatDate(cur);
-          const agg = aggregateDates([dStr], memberIds);
-          let cls = "hm-cell";
-          let tip = `${dStr}: 미기록`;
-          if (agg.recordedEntries > 0) {
-            tip = `${dStr}: 달성률 ${agg.rate}%`;
-            if (agg.rate === 0) cls += " hm-miss";
-            else if (agg.rate < 50) cls += " hm-1";
-            else if (agg.rate < 90) cls += " hm-2";
-            else cls += " hm-3";
-          }
-          html += `<div class="${cls}" title="${tip}"></div>`;
-        }
-        cur.setDate(cur.getDate() + 1);
-      }
-      grid.innerHTML = html;
-    }
-
-    function renderReasonStats(reasonsMap) {
-      const wrap = document.getElementById("reasonStatsWrap");
-      const entries = Object.entries(reasonsMap).sort((a, b) => b[1] - a[1]);
-      if (entries.length === 0) {
-        wrap.innerHTML = `<div style="text-align:center; padding:16px 0; color:var(--sub); font-size:14px;">해당 기간에 기록된 미달성 사유가 없습니다.</div>`;
-        return;
-      }
-      const total = entries.reduce((sum, [, cnt]) => sum + cnt, 0);
-      wrap.innerHTML = entries.map(([reason, cnt]) => {
-        const pct = Math.round((cnt / total) * 100);
-        return `
-          <div class="reason-stat-row">
-            <div class="reason-stat-top">
-              <strong>${escapeHtml(reason)}</strong>
-              <span style="color:var(--sub);">${cnt}회 (${pct}%)</span>
-            </div>
-            <div class="reason-bar-bg">
-              <div class="reason-bar-fill" style="width:${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    /* ================= 설정 탭 ================= */
-    function renderSettings() {
-      document.getElementById("nameDad").value = appState.members[0].name;
-      document.getElementById("nameMom").value = appState.members[1].name;
-      document.getElementById("nameKid").value = appState.members[2].name;
-    }
-
-    function saveMemberNames() {
-      appState.members[0].name = document.getElementById("nameDad").value.trim() || "아빠";
-      appState.members[1].name = document.getElementById("nameMom").value.trim() || "엄마";
-      appState.members[2].name = document.getElementById("nameKid").value.trim() || "이니";
-      saveState();
-      renderAll();
-    }
-
-    function changePassword() {
-      const val = document.getElementById("newPasswordInput").value.trim();
-      if (!/^\d{4}$/.test(val)) {
-        showToast("비밀번호는 숫자 4자리로 입력해 주세요.");
-        return;
-      }
-      appState.password = val;
-      document.getElementById("newPasswordInput").value = "";
-      saveState();
-      showToast(`비밀번호가 ${val}로 변경되었습니다.`);
-    }
-
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `이니가족_홈트_백업_${getTodayStr()}.json`;
-      a.click();
-      showToast("백업 파일이 다운로드되었습니다.");
-    }
-
-    function importBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed.weeklyPlans || !parsed.members) throw new Error();
-          appState = parsed;
-          saveState();
-          renderAll();
-          showToast("백업 데이터를 성공적으로 복원했습니다!");
-        } catch {
-          showToast("올바른 백업 파일이 아닙니다.");
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = "";
-    }
-
-    function logoutAutoLogin() {
-      localStorage.removeItem(AUTH_KEY);
-      checkAutoLogin();
-      showToast("잠금 상태로 전환되었습니다.");
-    }
-
-    function resetAllData() {
-      if (!confirm("모든 운동 기록, 외식권 내역, 주간 계획을 초기화할까요? (복구 불가)")) return;
-      appState = getDefaultState();
-      saveState();
-      renderAll();
-      showToast("모든 데이터가 초기화되었습니다.");
-    }
-
     /* ================= 공통 유틸 ================= */
     function escapeHtml(str) {
       return String(str || "")
@@ -2994,7 +2936,48 @@
       if (activeTab === "tabRecord") renderRecordForm();
       if (activeTab === "tabPlan") loadPlanIntoEditor();
       if (activeTab === "tabStats") renderStats();
-      if (activeTab === "tabSettings") renderSettings();
+    }
+
+    /* ================= 스마트폰 뒤로 가기 제어 ================= */
+    function setupBackButtonGuard() {
+      history.replaceState({ appGuard: "base" }, "");
+      history.pushState({ appGuard: "active" }, "");
+
+      window.addEventListener("popstate", () => {
+        if (isExitingApp) return;
+        history.pushState({ appGuard: "active" }, "");
+
+        const exitModal = document.getElementById("exitConfirmModal");
+        if (exitModal.classList.contains("open")) {
+          cancelAppExit();
+          return;
+        }
+        if (document.getElementById("timerOverlay").classList.contains("open")) {
+          closeTimer();
+          return;
+        }
+        const openModals = document.querySelectorAll(".modal-backdrop.open");
+        if (openModals.length > 0) {
+          openModals.forEach(m => m.classList.remove("open"));
+          return;
+        }
+        const activeTab = document.querySelector(".tab-view.active")?.id;
+        if (activeTab && activeTab !== "tabHome") {
+          switchTab("tabHome");
+          return;
+        }
+        exitModal.classList.add("open");
+      });
+    }
+
+    function cancelAppExit() {
+      document.getElementById("exitConfirmModal").classList.remove("open");
+    }
+
+    function confirmAppExit() {
+      isExitingApp = true;
+      document.getElementById("exitConfirmModal").classList.remove("open");
+      history.go(-2);
     }
 
     /* ================= 초기화 ================= */
@@ -3003,6 +2986,7 @@
       document.getElementById("recordDateInput").value = getTodayStr();
       renderHome();
       initFirebase();
+      setupBackButtonGuard();
     });
   </script>
 </body>
