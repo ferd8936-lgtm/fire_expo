@@ -6,11 +6,6 @@
   <meta name="theme-color" content="#FFFFFF" />
   <title>이니가족 홈트레이닝</title>
 
-  <!-- 예쁜 타이틀 폰트 (Jua) & 보조 폰트 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
-
   <!-- Chart.js & QRCode.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -21,44 +16,37 @@
 
   <style>
     @font-face {
-      font-family: 'NEXON Lv2 Gothic';
-      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/NEXON Lv2 Gothic OTF.woff') format('woff');
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: 'NEXON Lv2 Gothic';
-      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/NEXON Lv2 Gothic OTF Bold.woff') format('woff');
-      font-weight: 700;
+      font-family: 'NexonLv2Gothic';
+      src: url('./NexonLv2Gothic.ttf') format('truetype');
+      font-weight: normal;
       font-style: normal;
       font-display: swap;
     }
 
     :root {
-      --bg: #F4F6FA;
+      --bg: #F5F7FA;
       --card: #FFFFFF;
-      --text: #191F28;
-      --sub: #6B7684;
-      --border: #E5E8EB;
-      --primary: #3182F6;
-      --primary-soft: #EBF3FE;
-      --success: #00B074;
-      --success-soft: #E6F8F1;
-      --danger: #F04452;
-      --danger-soft: #FFEBEE;
-      --warn: #FF9F1C;
-      --warn-soft: #FFF4E5;
+      --text: #111827;
+      --sub: #525C68;
+      --border: #E2E8F0;
+      --primary: #2563EB;
+      --primary-soft: #EFF6FF;
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --warn: #D97706;
+      --warn-soft: #FFFBEB;
       --dad: #2563EB;
       --dad-soft: #EFF6FF;
       --mom: #E11D48;
       --mom-soft: #FFF1F2;
       --kid: #059669;
       --kid-soft: #ECFDF5;
-      --radius: 20px;
-      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
-      --font-title: 'Jua', 'NEXON Lv2 Gothic', sans-serif;
-      --font-body: 'NEXON Lv2 Gothic', 'Noto Sans KR', -apple-system, sans-serif;
+      --radius: 18px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --font-title: 'NexonLv2Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'NexonLv2Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     * {
@@ -72,9 +60,10 @@
       font-family: var(--font-body);
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
       min-height: 100dvh;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
     button, input, select, textarea {
@@ -93,35 +82,34 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: linear-gradient(160deg, #FFFFFF 0%, #EEF4FF 100%);
+      background: #FFFFFF;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 24px;
-      transition: opacity 0.3s ease;
     }
     #lockScreen.hidden {
       display: none;
     }
     .lock-badge {
-      width: 68px;
-      height: 68px;
-      border-radius: 22px;
-      background: linear-gradient(135deg, #3182F6, #00B074);
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: var(--primary-soft);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 32px;
-      box-shadow: 0 10px 25px rgba(49, 130, 246, 0.25);
+      font-size: 30px;
       margin-bottom: 18px;
     }
     .lock-title {
       font-family: var(--font-title);
-      font-size: 30px;
+      font-size: 26px;
+      font-weight: 700;
       color: var(--text);
-      letter-spacing: 0.5px;
-      margin-bottom: 6px;
+      letter-spacing: -0.3px;
+      margin-bottom: 8px;
     }
     .lock-desc {
       font-size: 14px;
@@ -135,8 +123,8 @@
       margin-bottom: 12px;
     }
     .pin-dot {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       border: 2px solid #CBD5E1;
       background: transparent;
@@ -145,7 +133,6 @@
     .pin-dot.filled {
       background: var(--primary);
       border-color: var(--primary);
-      transform: scale(1.1);
     }
     .pin-dots.shake {
       animation: shake 0.35s ease;
@@ -163,53 +150,50 @@
     }
     .keypad {
       display: grid;
-      grid-template-columns: repeat(3, 76px);
-      gap: 14px;
+      grid-template-columns: repeat(3, 80px);
+      gap: 12px;
     }
     .key-btn {
-      width: 76px;
-      height: 64px;
-      border-radius: 18px;
-      background: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-      font-size: 24px;
+      width: 80px;
+      height: 62px;
+      border-radius: 14px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      font-size: 23px;
       font-weight: 700;
       color: var(--text);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.08s ease, background 0.12s;
+      transition: background 0.12s;
     }
     .key-btn:active {
-      transform: scale(0.94);
-      background: #EBF3FE;
+      background: var(--primary-soft);
+      border-color: var(--primary);
     }
     .key-btn.sub-key {
-      font-size: 15px;
+      font-size: 14px;
       color: var(--sub);
-      background: #F1F5F9;
-      box-shadow: none;
+      background: #FFFFFF;
     }
 
     /* ================= 앱 메인 컨테이너 ================= */
     .app-shell {
-      max-width: 500px;
+      max-width: 480px;
       margin: 0 auto;
       min-height: 100dvh;
-      padding-bottom: calc(86px + env(safe-area-inset-bottom));
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
       position: relative;
     }
 
-    /* 상단 헤더 */
+    /* 상단 헤더 (심플) */
     .top-header {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(229, 232, 235, 0.7);
-      padding: 14px 20px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -220,68 +204,39 @@
       gap: 10px;
     }
     .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #3182F6, #00B074);
-      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary-soft);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 19px;
-      box-shadow: 0 4px 10px rgba(49, 130, 246, 0.25);
+      font-size: 18px;
     }
     .brand-title {
       font-family: var(--font-title);
-      font-size: 22px;
-      background: linear-gradient(90deg, #1E3A8A 0%, #2563EB 55%, #059669 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      letter-spacing: 0.3px;
-      line-height: 1.1;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.4px;
+      line-height: 1.2;
     }
     .brand-sub {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--sub);
       margin-top: 2px;
     }
     .sync-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .sync-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--success);
-    }
-    .sync-pill.local {
-      background: #F1F5F9;
-      color: var(--sub);
-    }
-    .sync-pill.local .sync-dot {
-      background: #94A3B8;
+      display: none;
     }
 
     /* 탭 뷰 */
     .tab-view {
       display: none;
-      padding: 18px 16px 24px;
-      animation: fadeUp 0.22s ease;
+      padding: 16px 16px 24px;
     }
     .tab-view.active {
       display: block;
-    }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
     /* 공통 카드 */
@@ -291,7 +246,7 @@
       padding: 20px;
       box-shadow: var(--shadow);
       margin-bottom: 14px;
-      border: 1px solid rgba(229, 232, 235, 0.6);
+      border: 1px solid var(--border);
     }
     .card-head {
       display: flex;
@@ -300,89 +255,79 @@
       margin-bottom: 14px;
     }
     .card-title {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
       color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      letter-spacing: -0.2px;
     }
     .badge {
       font-size: 12px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 999px;
     }
     .badge-blue { background: var(--primary-soft); color: var(--primary); }
     .badge-green { background: var(--success-soft); color: var(--success); }
     .badge-red { background: var(--danger-soft); color: var(--danger); }
-    .badge-warn { background: var(--warn-soft); color: #D97706; }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-gray { background: #F1F5F9; color: var(--sub); }
 
-    /* ================= 홈 탭 ================= */
+    /* ================= 홈 탭 (3단계 심플 동선) ================= */
     .reward-hero {
-      background: linear-gradient(135deg, #1E293B 0%, #2563EB 65%, #0EA5E9 100%);
+      background: #1E293B;
       color: #FFFFFF;
       border: none;
-      position: relative;
-      overflow: hidden;
-    }
-    .reward-hero::after {
-      content: '';
-      position: absolute;
-      width: 160px;
-      height: 160px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      top: -50px;
-      right: -40px;
-      pointer-events: none;
+      padding: 22px 20px;
     }
     .reward-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
     }
     .reward-label {
-      font-size: 12px;
-      opacity: 0.85;
-      margin-bottom: 4px;
+      font-size: 13px;
+      color: #CBD5E1;
     }
     .reward-name {
       font-family: var(--font-title);
       font-size: 24px;
-      letter-spacing: 0.3px;
-      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      line-height: 1.3;
+      margin-bottom: 18px;
     }
     .reward-status-pill {
-      background: rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(6px);
-      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px 11px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
+      color: #FFFFFF;
       white-space: nowrap;
     }
     .reward-status-pill.achieved {
-      background: #00D084;
-      color: #064E3B;
+      background: #10B981;
+      color: #FFFFFF;
     }
     .progress-meta {
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: baseline;
       margin-bottom: 8px;
       font-size: 13px;
+      color: #CBD5E1;
     }
     .progress-big-pct {
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 700;
+      color: #FFFFFF;
       line-height: 1;
     }
     .progress-track {
       height: 12px;
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.18);
       border-radius: 999px;
       overflow: hidden;
       position: relative;
@@ -391,8 +336,8 @@
     .progress-fill {
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #34D399, #A7F3D0);
-      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      background: #34D399;
+      transition: width 0.4s ease;
     }
     .progress-target-marker {
       position: absolute;
@@ -403,70 +348,69 @@
     }
     .reward-foot {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       font-size: 12px;
-      opacity: 0.88;
+      color: #CBD5E1;
     }
 
-    /* 액션 버튼 그룹 */
+    /* 핵심 액션 버튼 2개 */
     .hero-actions {
       display: grid;
-      grid-template-columns: 1.55fr 1fr;
+      grid-template-columns: 1.25fr 1fr;
       gap: 10px;
       margin-bottom: 14px;
     }
     .btn-primary-lg {
-      background: linear-gradient(135deg, #3182F6, #1D4ED8);
+      background: var(--primary);
       color: #FFFFFF;
-      border-radius: 18px;
-      padding: 16px 14px;
+      border-radius: 16px;
+      padding: 18px 12px;
       font-size: 16px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      box-shadow: 0 8px 20px rgba(49, 130, 246, 0.28);
-      transition: transform 0.1s;
+      gap: 6px;
+      transition: opacity 0.12s;
     }
-    .btn-primary-lg:active { transform: scale(0.97); }
+    .btn-primary-lg:active { opacity: 0.88; }
     .btn-secondary-lg {
       background: #FFFFFF;
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      border-radius: 18px;
-      padding: 16px 12px;
-      font-size: 15px;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      border-radius: 16px;
+      padding: 18px 12px;
+      font-size: 16px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      box-shadow: var(--shadow);
-      transition: transform 0.1s;
+      transition: background 0.12s;
     }
-    .btn-secondary-lg:active { transform: scale(0.97); }
+    .btn-secondary-lg:active { background: var(--primary-soft); }
 
-    /* 가족 오늘 현황 카드 */
+    /* 오늘 가족 현황 (심플 리스트) */
     .family-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
     .member-card {
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      transition: border-color 0.2s;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 15px;
+      background: #FFFFFF;
     }
     .member-card.done {
-      border-color: rgba(0, 176, 116, 0.45);
-      background: #FAFFFD;
+      border-color: #A7F3D0;
+      background: #F7FEFB;
     }
     .member-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 10px;
     }
     .member-info {
@@ -475,31 +419,34 @@
       gap: 10px;
     }
     .avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
+      font-size: 21px;
+      flex-shrink: 0;
     }
     .member-name {
       font-size: 16px;
       font-weight: 700;
+      color: var(--text);
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
     .streak-chip {
       font-size: 11px;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
-      background: #FFF4E5;
-      color: #EA580C;
+      background: var(--warn-soft);
+      color: var(--warn);
     }
     .member-sub {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--sub);
       margin-top: 2px;
     }
@@ -507,19 +454,18 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 10px;
     }
     .ex-chip {
-      font-size: 12px;
-      padding: 5px 9px;
-      border-radius: 10px;
-      background: #F4F6FA;
-      color: var(--sub);
+      font-size: 13px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #F1F5F9;
+      color: #334155;
       font-weight: 500;
     }
     .ex-chip.done {
       background: var(--success-soft);
-      color: #047857;
+      color: var(--success);
       font-weight: 700;
     }
     .ex-chip.miss {
@@ -527,45 +473,19 @@
       color: var(--danger);
       font-weight: 700;
     }
-    .praise-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-      gap: 6px;
-    }
-    .praise-btns {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .praise-btn {
-      font-size: 12px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: #F8FAFC;
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      transition: transform 0.1s, background 0.15s;
-    }
-    .praise-btn:active {
-      transform: scale(0.92);
-      background: var(--warn-soft);
-      border-color: var(--warn);
-    }
     .quick-rec-btn {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--primary);
-      padding: 6px 10px;
+      padding: 8px 13px;
       border-radius: 10px;
       background: var(--primary-soft);
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .quick-rec-btn.done-btn {
+      background: #F1F5F9;
+      color: var(--sub);
     }
 
     /* ================= 30분 카운트다운 타이머 오버레이 ================= */
@@ -573,7 +493,7 @@
       position: fixed;
       inset: 0;
       z-index: 5000;
-      background: linear-gradient(165deg, #0F172A 0%, #1E293B 55%, #0F2942 100%);
+      background: #0F172A;
       color: #FFFFFF;
       display: none;
       flex-direction: column;
@@ -587,25 +507,26 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      max-width: 500px;
+      max-width: 480px;
       width: 100%;
       margin: 0 auto 14px;
     }
     .timer-brand {
       font-family: var(--font-title);
-      font-size: 20px;
-      color: #93C5FD;
+      font-size: 19px;
+      font-weight: 700;
+      color: #FFFFFF;
     }
     .timer-close {
-      color: #CBD5E1;
+      color: #E2E8F0;
       font-size: 14px;
       font-weight: 700;
       padding: 8px 14px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
     }
     .timer-main {
-      max-width: 500px;
+      max-width: 480px;
       width: 100%;
       margin: auto;
       display: flex;
@@ -619,7 +540,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 10px 0 22px;
+      margin: 10px 0 24px;
     }
     .timer-svg {
       position: absolute;
@@ -628,7 +549,7 @@
     }
     .timer-track {
       fill: none;
-      stroke: rgba(255, 255, 255, 0.12);
+      stroke: rgba(255, 255, 255, 0.14);
       stroke-width: 12;
     }
     .timer-progress {
@@ -643,11 +564,10 @@
       z-index: 2;
     }
     .timer-status-text {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       color: #93C5FD;
-      margin-bottom: 4px;
-      letter-spacing: 0.5px;
+      margin-bottom: 6px;
     }
     .timer-digits {
       font-size: 62px;
@@ -659,78 +579,73 @@
     .timer-sub-info {
       font-size: 12px;
       color: #94A3B8;
-      margin-top: 6px;
+      margin-top: 8px;
     }
     .timer-controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
       width: 100%;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .t-btn {
       padding: 16px;
-      border-radius: 16px;
+      border-radius: 14px;
       font-size: 17px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      transition: transform 0.1s;
+      gap: 6px;
     }
-    .t-btn:active { transform: scale(0.96); }
     .t-btn-start {
-      background: linear-gradient(135deg, #10B981, #059669);
+      background: #10B981;
       color: #FFFFFF;
-      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
     }
     .t-btn-pause {
-      background: linear-gradient(135deg, #F59E0B, #D97706);
+      background: #F59E0B;
       color: #FFFFFF;
-      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
     }
     .t-btn-reset {
-      background: rgba(255, 255, 255, 0.12);
-      color: #E2E8F0;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
     }
     .t-btn-finish {
       width: 100%;
-      background: linear-gradient(135deg, #3B82F6, #2563EB);
+      background: var(--primary);
       color: #FFFFFF;
       padding: 16px;
-      border-radius: 16px;
+      border-radius: 14px;
       font-size: 16px;
       font-weight: 700;
       margin-bottom: 20px;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
     }
     .timer-targets-box {
       width: 100%;
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
       padding: 14px 16px;
     }
     .timer-targets-title {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
-      color: #CBD5E1;
-      margin-bottom: 10px;
+      color: #E2E8F0;
+      margin-bottom: 8px;
     }
     .timer-target-row {
       display: flex;
       align-items: flex-start;
       gap: 8px;
-      font-size: 13px;
+      font-size: 14px;
       padding: 6px 0;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .timer-target-row:last-child { border-bottom: none; }
     .timer-target-who {
       font-weight: 700;
-      min-width: 54px;
-      color: #F8FAFC;
+      min-width: 58px;
+      color: #FFFFFF;
     }
     .timer-target-list {
       color: #CBD5E1;
@@ -746,11 +661,11 @@
       margin-bottom: 14px;
     }
     .date-nav-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: #F4F6FA;
-      font-size: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #F1F5F9;
+      font-size: 15px;
       font-weight: 700;
       color: var(--text);
     }
@@ -760,7 +675,7 @@
       font-size: 16px;
       font-weight: 700;
       border: 1.5px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 8px 12px;
       background: #FFFFFF;
       color: var(--text);
@@ -772,18 +687,17 @@
       margin-bottom: 16px;
     }
     .m-tab {
-      padding: 11px 8px;
-      border-radius: 14px;
-      background: #F4F6FA;
+      padding: 12px 8px;
+      border-radius: 12px;
+      background: #F1F5F9;
       color: var(--sub);
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
       border: 2px solid transparent;
-      transition: all 0.15s;
     }
     .m-tab.active-dad { background: var(--dad-soft); color: var(--dad); border-color: var(--dad); }
     .m-tab.active-mom { background: var(--mom-soft); color: var(--mom); border-color: var(--mom); }
@@ -793,35 +707,36 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 13px 12px;
-      border-radius: 14px;
+      padding: 14px;
+      border-radius: 12px;
       background: #F8FAFC;
       border: 1px solid var(--border);
       margin-bottom: 10px;
       gap: 10px;
     }
     .ex-check-name {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
+      color: var(--text);
     }
     .ex-check-target {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--sub);
       margin-top: 2px;
     }
     .ox-group {
       display: flex;
       gap: 6px;
+      flex-shrink: 0;
     }
     .ox-btn {
-      padding: 8px 14px;
+      padding: 9px 14px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       border: 1.5px solid var(--border);
       background: #FFFFFF;
       color: var(--sub);
-      transition: all 0.12s;
     }
     .ox-btn.sel-done {
       background: var(--success);
@@ -841,16 +756,16 @@
     }
     .quick-all-btn {
       flex: 1;
-      padding: 9px;
-      border-radius: 12px;
-      font-size: 13px;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
       font-weight: 700;
     }
 
     .reason-box {
-      background: #FFF8F8;
-      border: 1.5px solid #FECDD3;
-      border-radius: 16px;
+      background: var(--danger-soft);
+      border: 1px solid #FECACA;
+      border-radius: 14px;
       padding: 14px;
       margin: 14px 0;
     }
@@ -867,26 +782,25 @@
       margin-bottom: 10px;
     }
     .reason-tag {
-      padding: 7px 12px;
+      padding: 8px 13px;
       border-radius: 999px;
       background: #FFFFFF;
-      border: 1.5px solid #FDA4AF;
-      color: #9F1239;
+      border: 1px solid #FCA5A5;
+      color: #991B1B;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 700;
     }
     .reason-tag.selected {
       background: var(--danger);
       border-color: var(--danger);
       color: #FFFFFF;
-      font-weight: 700;
     }
     .text-input {
       width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
       border: 1.5px solid var(--border);
-      font-size: 14px;
+      font-size: 15px;
       background: #FFFFFF;
       color: var(--text);
     }
@@ -896,16 +810,15 @@
 
     .btn-save-full {
       width: 100%;
-      padding: 15px;
-      border-radius: 16px;
+      padding: 16px;
+      border-radius: 14px;
       background: var(--primary);
       color: #FFFFFF;
       font-size: 16px;
       font-weight: 700;
-      box-shadow: 0 6px 16px rgba(49, 130, 246, 0.25);
-      margin-top: 6px;
+      margin-top: 8px;
     }
-    .btn-save-full:active { transform: scale(0.98); }
+    .btn-save-full:active { opacity: 0.9; }
 
     /* ================= 주간 계획 탭 ================= */
     .form-group {
@@ -920,21 +833,21 @@
     }
     .plan-ex-item {
       display: grid;
-      grid-template-columns: 1.5fr 72px 58px 34px;
+      grid-template-columns: 1.5fr 72px 58px 36px;
       gap: 6px;
       align-items: center;
       margin-bottom: 8px;
     }
     .plan-ex-item input {
-      padding: 9px 10px;
+      padding: 10px;
       border-radius: 10px;
       border: 1.5px solid var(--border);
       font-size: 14px;
       width: 100%;
     }
     .btn-del-ex {
-      width: 34px;
-      height: 36px;
+      width: 36px;
+      height: 38px;
       border-radius: 10px;
       background: var(--danger-soft);
       color: var(--danger);
@@ -943,8 +856,8 @@
     }
     .btn-add-ex {
       width: 100%;
-      padding: 10px;
-      border-radius: 12px;
+      padding: 11px;
+      border-radius: 10px;
       border: 1.5px dashed #93C5FD;
       background: #F8FBFF;
       color: var(--primary);
@@ -957,25 +870,23 @@
     .period-pills {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-      background: #EEF2F7;
+      gap: 4px;
+      background: #E2E8F0;
       padding: 4px;
-      border-radius: 14px;
+      border-radius: 12px;
       margin-bottom: 12px;
     }
     .period-pill {
       padding: 9px 4px;
-      border-radius: 11px;
+      border-radius: 9px;
       font-size: 13px;
       font-weight: 700;
       color: var(--sub);
       text-align: center;
-      transition: all 0.15s;
     }
     .period-pill.active {
       background: #FFFFFF;
       color: var(--primary);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
     .filter-row {
       display: flex;
@@ -984,7 +895,7 @@
       overflow-x: auto;
     }
     .filter-chip {
-      padding: 7px 13px;
+      padding: 8px 14px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
@@ -1005,7 +916,7 @@
       margin-bottom: 14px;
       background: #FFFFFF;
       padding: 10px 12px;
-      border-radius: 14px;
+      border-radius: 12px;
       border: 1px solid var(--border);
     }
     .period-range-label {
@@ -1021,13 +932,12 @@
     }
     .kpi-card {
       background: #FFFFFF;
-      border-radius: 16px;
-      padding: 14px;
-      border: 1px solid rgba(229, 232, 235, 0.7);
-      box-shadow: var(--shadow);
+      border-radius: 14px;
+      padding: 15px;
+      border: 1px solid var(--border);
     }
     .kpi-label {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--sub);
       margin-bottom: 4px;
     }
@@ -1037,7 +947,7 @@
       color: var(--text);
     }
     .kpi-sub {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--sub);
       margin-top: 3px;
     }
@@ -1076,7 +986,7 @@
       align-items: center;
       justify-content: flex-end;
       gap: 6px;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--sub);
       margin-top: 8px;
     }
@@ -1088,7 +998,7 @@
     .reason-stat-top {
       display: flex;
       justify-content: space-between;
-      font-size: 13px;
+      font-size: 14px;
       margin-bottom: 4px;
     }
     .reason-bar-bg {
@@ -1099,16 +1009,16 @@
     }
     .reason-bar-fill {
       height: 100%;
-      background: #FB7185;
+      background: #EF4444;
       border-radius: 999px;
     }
 
     /* ================= 설정 & QR 탭 ================= */
     .qr-preview-card {
       text-align: center;
-      background: linear-gradient(180deg, #F8FAFF 0%, #FFFFFF 100%);
-      border: 2px dashed #BFDBFE;
-      border-radius: 20px;
+      background: #F8FAFC;
+      border: 1.5px dashed #93C5FD;
+      border-radius: 16px;
       padding: 20px;
       margin-bottom: 14px;
     }
@@ -1116,8 +1026,8 @@
       display: inline-flex;
       padding: 14px;
       background: #FFFFFF;
-      border-radius: 16px;
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.1);
+      border-radius: 14px;
+      border: 1px solid var(--border);
       margin: 12px 0;
     }
     .setting-row {
@@ -1126,19 +1036,19 @@
       align-items: center;
     }
     .btn-outline {
-      padding: 11px 14px;
-      border-radius: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
       border: 1.5px solid var(--border);
       background: #FFFFFF;
       color: var(--text);
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       white-space: nowrap;
     }
     .btn-danger-outline {
       border-color: #FECACA;
       color: var(--danger);
-      background: #FFF5F5;
+      background: var(--danger-soft);
     }
 
     /* ================= 하단 네비게이션 ================= */
@@ -1148,10 +1058,8 @@
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 500px;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      max-width: 480px;
+      background: #FFFFFF;
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -1163,8 +1071,8 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      color: #8B95A1;
-      font-size: 11px;
+      color: #64748B;
+      font-size: 12px;
       font-weight: 700;
       padding: 4px 0;
     }
@@ -1182,11 +1090,11 @@
       bottom: 92px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: rgba(25, 31, 40, 0.92);
+      background: rgba(17, 24, 39, 0.94);
       color: #FFFFFF;
-      padding: 11px 18px;
+      padding: 12px 20px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       z-index: 9999;
       opacity: 0;
@@ -1206,7 +1114,7 @@
   <div id="lockScreen">
     <div class="lock-badge">🏃‍♂️</div>
     <div class="lock-title">이니가족 홈트레이닝</div>
-    <div class="lock-desc">최초 1회 비밀번호를 입력하면<br>다음부터는 자동으로 접속됩니다.</div>
+    <div class="lock-desc">비밀번호 4자리를 입력해 주세요.<br>(처음 한 번만 입력하면 자동 접속됩니다)</div>
     <div class="pin-dots" id="pinDots">
       <div class="pin-dot"></div>
       <div class="pin-dot"></div>
@@ -1233,7 +1141,7 @@
   <!-- ================= 30분 카운트다운 홈트 타이머 화면 ================= -->
   <div id="timerOverlay">
     <div class="timer-header">
-      <div class="timer-brand">🔥 이니가족 30분 홈트</div>
+      <div class="timer-brand">이니가족 30분 홈트</div>
       <button class="timer-close" onclick="closeTimer()">닫기</button>
     </div>
 
@@ -1256,10 +1164,10 @@
         <button class="t-btn t-btn-reset" onclick="resetTimer()">↺ 30분 초기화</button>
       </div>
 
-      <button class="t-btn-finish" onclick="finishTimerAndRecord()">✅ 운동 종료 · 오늘 기록하기</button>
+      <button class="t-btn-finish" onclick="finishTimerAndRecord()">운동 종료 · 오늘 기록하기</button>
 
       <div class="timer-targets-box">
-        <div class="timer-targets-title">📋 오늘 우리 가족 운동 목표</div>
+        <div class="timer-targets-title">오늘 우리 가족 운동 목표</div>
         <div id="timerTargetsList"></div>
       </div>
     </div>
@@ -1272,7 +1180,7 @@
         <div class="brand-icon">💪</div>
         <div>
           <div class="brand-title">이니가족 홈트레이닝</div>
-          <div class="brand-sub" id="headerDateLabel">매일 저녁 30분, 건강한 약속</div>
+          <div class="brand-sub" id="headerDateLabel">매일 저녁 30분 홈트</div>
         </div>
       </div>
       <div class="sync-pill local" id="syncStatusPill">
@@ -1281,24 +1189,23 @@
       </div>
     </header>
 
-    <!-- 1. 홈 탭 -->
+    <!-- 1. 홈 탭 (3단계 심플 화면) -->
     <section id="tabHome" class="tab-view active">
-      <!-- 이번 주 보상 카드 -->
+      <!-- ① 이번 주 가족 목표 카드 -->
       <div class="card reward-hero">
         <div class="reward-top">
-          <div>
-            <div class="reward-label" id="homeWeekRange">이번 주 가족 목표 보상</div>
-            <div class="reward-name" id="homeRewardTitle">주말 가족 외식 🍖</div>
-          </div>
+          <div class="reward-label" id="homeWeekRange">이번 주 가족 목표</div>
           <div class="reward-status-pill" id="homeRewardStatus">도전 중</div>
         </div>
+
+        <div class="reward-name" id="homeRewardTitle">주말 가족 외식 🍖</div>
 
         <div class="progress-meta">
           <div>
             <span class="progress-big-pct" id="homeWeekPct">0%</span>
-            <span style="font-size:12px; opacity:0.85;" id="homeWeekDetail"> (0 / 0 종목)</span>
+            <span id="homeWeekDetail" style="display:none;"></span>
           </div>
-          <div style="font-size:12px; opacity:0.9;">목표 기준 <strong id="homeTargetRate">80%</strong></div>
+          <div>달성 기준 <strong id="homeTargetRate" style="color:#FFFFFF;">80%</strong></div>
         </div>
 
         <div class="progress-track">
@@ -1307,21 +1214,21 @@
         </div>
 
         <div class="reward-foot">
-          <span id="homeTodayRateText">오늘까지 달성률: 0%</span>
+          <span id="homeTodayRateText" style="display:none;"></span>
           <span id="homeDaysLeftText">이번 주 마감까지 0일</span>
         </div>
       </div>
 
-      <!-- 시작 & 바로 기록 버튼 -->
+      <!-- ② 핵심 실행 버튼 -->
       <div class="hero-actions">
         <button class="btn-primary-lg" onclick="openTimer()">⏱ 30분 홈트 시작</button>
-        <button class="btn-secondary-lg" onclick="goRecordToday()">📝 바로 기록</button>
+        <button class="btn-secondary-lg" onclick="goRecordToday()">📝 오늘 운동 기록</button>
       </div>
 
-      <!-- 오늘 가족 현황 -->
+      <!-- ③ 오늘 우리 가족 현황 -->
       <div class="card">
         <div class="card-head">
-          <div class="card-title">👨‍👩‍👧 오늘 우리 가족 현황</div>
+          <div class="card-title">오늘 우리 가족</div>
           <span class="badge badge-blue" id="homeTodayBadge">오늘</span>
         </div>
         <div class="family-list" id="homeFamilyList"></div>
@@ -1332,7 +1239,7 @@
     <section id="tabRecord" class="tab-view">
       <div class="card">
         <div class="card-head">
-          <div class="card-title">📝 매일 운동 기록</div>
+          <div class="card-title">매일 운동 기록</div>
           <button class="badge badge-blue" onclick="setRecordDateToday()">오늘로 이동</button>
         </div>
 
@@ -1345,7 +1252,7 @@
         <div class="member-tabs" id="recordMemberTabs"></div>
 
         <div class="quick-all-row">
-          <button class="quick-all-btn" style="background:var(--success-soft); color:#047857;" onclick="markAllExercises('done')">⭕ 전체 달성</button>
+          <button class="quick-all-btn" style="background:var(--success-soft); color:var(--success);" onclick="markAllExercises('done')">⭕ 전체 달성</button>
           <button class="quick-all-btn" style="background:var(--danger-soft); color:var(--danger);" onclick="markAllExercises('miss')">❌ 전체 미달성</button>
         </div>
 
@@ -1353,9 +1260,9 @@
 
         <!-- 미달성 사유 입력 영역 -->
         <div class="reason-box" id="missReasonBox" style="display:none;">
-          <div class="reason-title">📌 미달성 사유를 선택해 주세요</div>
+          <div class="reason-title">미달성 사유를 선택해 주세요</div>
           <div class="reason-tags" id="reasonTagsWrap"></div>
-          <input type="text" class="text-input" id="recordMemoInput" placeholder="간단한 메모 (예: 야근으로 늦게 귀가, 다음엔 꼭 성공!)" />
+          <input type="text" class="text-input" id="recordMemoInput" placeholder="간단한 메모 (예: 야근으로 늦게 귀가)" />
         </div>
 
         <div class="form-group" id="doneMemoBox" style="margin-top:12px;">
@@ -1363,7 +1270,7 @@
           <input type="text" class="text-input" id="recordDoneMemoInput" placeholder="예: 온 가족이 땀 흘리고 상쾌했다!" />
         </div>
 
-        <button class="btn-save-full" onclick="saveDailyRecord()">💾 오늘 기록 저장하기</button>
+        <button class="btn-save-full" onclick="saveDailyRecord()">오늘 기록 저장하기</button>
       </div>
     </section>
 
@@ -1371,7 +1278,7 @@
     <section id="tabPlan" class="tab-view">
       <div class="card">
         <div class="card-head">
-          <div class="card-title">🎁 주간 보상 & 목표 기준</div>
+          <div class="card-title">주간 보상 & 목표 기준</div>
           <span class="badge badge-warn" id="planWeekLabel">이번 주</span>
         </div>
 
@@ -1383,7 +1290,7 @@
 
         <div class="form-group">
           <label class="form-label">이번 주 달성 시 가족 선물 / 보상</label>
-          <input type="text" class="text-input" id="planRewardInput" placeholder="예: 주말 가족 외식, 근교 가족 여행, 치킨 파티" />
+          <input type="text" class="text-input" id="planRewardInput" placeholder="예: 주말 가족 외식, 근교 가족 여행" />
         </div>
 
         <div class="form-group">
@@ -1398,10 +1305,10 @@
 
       <div class="card">
         <div class="card-head">
-          <div class="card-title">🏋️ 가족별 일일 목표 운동</div>
+          <div class="card-title">가족별 일일 목표 운동</div>
         </div>
         <div class="member-tabs" id="planMemberTabs"></div>
-        <div style="display:grid; grid-template-columns:1.5fr 72px 58px 34px; gap:6px; font-size:11px; color:var(--sub); margin-bottom:6px; padding:0 4px;">
+        <div style="display:grid; grid-template-columns:1.5fr 72px 58px 36px; gap:6px; font-size:12px; color:var(--sub); margin-bottom:6px; padding:0 4px;">
           <span>운동 종목</span>
           <span>일일 목표</span>
           <span>단위</span>
@@ -1410,7 +1317,7 @@
         <div id="planExerciseRows"></div>
         <button class="btn-add-ex" onclick="addPlanExerciseRow()">+ 운동 종목 추가</button>
 
-        <button class="btn-save-full" style="margin-top:16px;" onclick="saveWeeklyPlan()">✅ 이번 주 계획 저장하기</button>
+        <button class="btn-save-full" style="margin-top:16px;" onclick="saveWeeklyPlan()">이번 주 계획 저장하기</button>
       </div>
     </section>
 
@@ -1445,9 +1352,9 @@
           <div class="kpi-sub" id="kpiGoalSub">기준 80% 이상</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">달성 / 미달성 종목</div>
+          <div class="kpi-label">달성 / 전체 종목</div>
           <div class="kpi-val" id="kpiItemCount">0 / 0</div>
-          <div class="kpi-sub">성공 종목 / 전체 기록</div>
+          <div class="kpi-sub">성공 종목 / 기록 종목</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">누적 운동량 합계</div>
@@ -1459,7 +1366,7 @@
       <!-- 달성률 그래프 -->
       <div class="card">
         <div class="card-head">
-          <div class="card-title">📊 기간별 목표 달성률 그래프</div>
+          <div class="card-title">기간별 목표 달성률</div>
           <span class="badge badge-blue" id="chartTargetBadge">목표 80%</span>
         </div>
         <div class="chart-wrap">
@@ -1470,7 +1377,7 @@
       <!-- 연간 운동 잔디 -->
       <div class="card">
         <div class="card-head">
-          <div class="card-title">🟩 연간 운동 잔디 (<span id="heatmapYearLabel">2026</span>년)</div>
+          <div class="card-title">연간 운동 잔디 (<span id="heatmapYearLabel">2026</span>년)</div>
         </div>
         <div class="heatmap-scroll">
           <div class="heatmap-grid" id="heatmapGrid"></div>
@@ -1490,7 +1397,7 @@
       <!-- 미달성 사유 통계 -->
       <div class="card">
         <div class="card-head">
-          <div class="card-title">🔍 주요 미달성 사유 분석</div>
+          <div class="card-title">주요 미달성 사유</div>
         </div>
         <div id="reasonStatsWrap"></div>
       </div>
@@ -1501,11 +1408,11 @@
       <!-- 거실 벽면 부착용 QR코드 -->
       <div class="card">
         <div class="card-head">
-          <div class="card-title">📱 거실 벽면 부착용 QR코드</div>
+          <div class="card-title">거실 벽면 부착용 QR코드</div>
         </div>
         <div class="qr-preview-card">
-          <div style="font-family:var(--font-title); font-size:21px; color:var(--primary);">이니가족 홈트레이닝</div>
-          <div style="font-size:12px; color:var(--sub); margin-top:2px;">저녁 30분 홈트 · 카메라로 스캔해 기록하세요!</div>
+          <div style="font-family:var(--font-title); font-size:20px; font-weight:700; color:var(--text);">이니가족 홈트레이닝</div>
+          <div style="font-size:13px; color:var(--sub); margin-top:4px;">저녁 30분 홈트 · 카메라로 스캔해 바로 시작하세요</div>
           <div id="qrCanvasWrap"></div>
           <div style="font-size:11px; color:var(--sub); word-break:break-all;" id="qrUrlPreview"></div>
         </div>
@@ -1516,13 +1423,13 @@
             <button class="btn-outline" onclick="generateQR()">갱신</button>
           </div>
         </div>
-        <button class="btn-save-full" onclick="downloadQRCard()">🖼 거실 부착용 QR 이미지 저장 (PNG)</button>
+        <button class="btn-save-full" onclick="downloadQRCard()">거실 부착용 QR 이미지 저장 (PNG)</button>
       </div>
 
       <!-- 가족 이름 설정 -->
       <div class="card">
         <div class="card-head">
-          <div class="card-title">👨‍👩‍👧 가족 이름 설정</div>
+          <div class="card-title">가족 이름 설정</div>
         </div>
         <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px;">
           <div>
@@ -1544,7 +1451,7 @@
       <!-- 비밀번호 & 백업 관리 -->
       <div class="card">
         <div class="card-head">
-          <div class="card-title">🔐 비밀번호 및 데이터 관리</div>
+          <div class="card-title">비밀번호 및 데이터 관리</div>
         </div>
         <div class="form-group">
           <label class="form-label">접속 비밀번호 변경 (숫자 4자리 · 최초 7102)</label>
@@ -1555,14 +1462,14 @@
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
-          <button class="btn-outline" onclick="exportBackup()">📤 백업 파일 저장</button>
-          <button class="btn-outline" onclick="document.getElementById('importFileInput').click()">📥 백업 불러오기</button>
+          <button class="btn-outline" onclick="exportBackup()">백업 파일 저장</button>
+          <button class="btn-outline" onclick="document.getElementById('importFileInput').click()">백업 불러오기</button>
           <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importBackup(event)" />
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-          <button class="btn-outline" onclick="logoutAutoLogin()">🔒 이 기기 잠금</button>
-          <button class="btn-outline btn-danger-outline" onclick="resetAllData()">🗑 전체 초기화</button>
+          <button class="btn-outline" onclick="logoutAutoLogin()">이 기기 잠금</button>
+          <button class="btn-outline btn-danger-outline" onclick="resetAllData()">전체 초기화</button>
         </div>
       </div>
     </section>
@@ -1850,7 +1757,6 @@
       if (appState.weeklyPlans[weekMonday]) {
         return JSON.parse(JSON.stringify(appState.weeklyPlans[weekMonday]));
       }
-      // 해당 주보다 이전 주 계획 중 가장 최근 것 상속
       const keys = Object.keys(appState.weeklyPlans)
         .filter(k => k !== "default" && k <= weekMonday)
         .sort();
@@ -1890,7 +1796,6 @@
     function calcMemberStreak(memberId) {
       let streak = 0;
       let cursor = getTodayStr();
-      // 오늘 아직 기록 안 했으면 어제부터 체크
       const todayRec = appState.records[cursor]?.[memberId];
       if (!todayRec) {
         cursor = addDays(cursor, -1);
@@ -1917,10 +1822,10 @@
       const targetRate = Number(plan.targetRate || 80);
 
       document.getElementById("headerDateLabel").textContent =
-        `${today.replace(/-/g, ".")} (${getKoreanDayName(today)}) · 저녁 30분 홈트`;
-      document.getElementById("homeTodayBadge").textContent = `${today.slice(5).replace("-", "/")} (${getKoreanDayName(today)})`;
+        `${today.replace(/-/g, ".")} (${getKoreanDayName(today)})`;
+      document.getElementById("homeTodayBadge").textContent =
+        `${today.slice(5).replace("-", "/")} (${getKoreanDayName(today)})`;
 
-      // 이번 주 전체 목표 대비 달성률 & 오늘까지 달성률 계산
       let weekTotalItems = 0;
       let weekDoneItems = 0;
       let untilTodayTotal = 0;
@@ -1949,7 +1854,7 @@
       const daysLeft = Math.max(0, Math.round((parseDate(sunday) - parseDate(today)) / 86400000));
 
       document.getElementById("homeWeekRange").textContent =
-        `이번 주 보상 (${monday.slice(5).replace("-", "/")} ~ ${sunday.slice(5).replace("-", "/")})`;
+        `이번 주 목표 (${monday.slice(5).replace("-", "/")} ~ ${sunday.slice(5).replace("-", "/")})`;
       document.getElementById("homeRewardTitle").textContent = plan.reward || "주말 가족 외식 🍖";
       document.getElementById("homeWeekPct").textContent = `${weekPct}%`;
       document.getElementById("homeWeekDetail").textContent = ` (${weekDoneItems} / ${weekTotalItems} 종목 완료)`;
@@ -1958,18 +1863,18 @@
       document.getElementById("homeTargetMarker").style.left = `${Math.min(98, targetRate)}%`;
       document.getElementById("homeTodayRateText").textContent = `오늘까지 달성률: ${untilTodayPct}%`;
       document.getElementById("homeDaysLeftText").textContent =
-        daysLeft === 0 ? "오늘이 이번 주 마지막 날!" : `주간 마감까지 ${daysLeft}일 남음`;
+        daysLeft === 0 ? "오늘이 이번 주 마지막 날입니다" : `마감까지 ${daysLeft}일 남음`;
 
       const statusPill = document.getElementById("homeRewardStatus");
       if (weekPct >= targetRate) {
-        statusPill.textContent = "🎉 보상 달성!";
+        statusPill.textContent = "🎉 보상 달성";
         statusPill.classList.add("achieved");
       } else {
         statusPill.textContent = `목표까지 ${targetRate - weekPct}%`;
         statusPill.classList.remove("achieved");
       }
 
-      // 오늘 가족별 카드
+      // 오늘 가족별 카드 (심플·직관형)
       const listEl = document.getElementById("homeFamilyList");
       listEl.innerHTML = appState.members.map(m => {
         const rec = appState.records[today]?.[m.id];
@@ -1977,12 +1882,16 @@
         const doneCount = rec?.snapshot ? rec.snapshot.filter(x => x.status === "done").length : 0;
         const allDone = rec && exercises.length > 0 && doneCount === exercises.length;
         const streak = calcMemberStreak(m.id);
-        const praiseObj = appState.praises[today]?.[m.id] || { best: 0, cool: 0, fight: 0 };
 
-        let statusText = "아직 기록 전";
+        let statusBadge = `<span class="badge badge-gray">기록 전</span>`;
+        let reasonSub = "";
         if (rec) {
-          if (allDone) statusText = "오늘 목표 100% 완료!";
-          else statusText = `${doneCount}/${exercises.length} 달성` + (rec.reason ? ` · 사유: ${rec.reason}` : "");
+          if (allDone) {
+            statusBadge = `<span class="badge badge-green">완료</span>`;
+          } else {
+            statusBadge = `<span class="badge badge-red">${doneCount}/${exercises.length} 달성</span>`;
+            if (rec.reason) reasonSub = `<div class="member-sub">미달성 사유: ${escapeHtml(rec.reason)}</div>`;
+          }
         }
 
         const chipsHtml = exercises.map(ex => {
@@ -2000,21 +1909,15 @@
                 <div>
                   <div class="member-name">
                     <span>${escapeHtml(m.name)}</span>
-                    ${streak > 0 ? `<span class="streak-chip">🔥 ${streak}일 연속</span>` : ""}
+                    ${statusBadge}
+                    ${streak > 0 ? `<span class="streak-chip">🔥 ${streak}일</span>` : ""}
                   </div>
-                  <div class="member-sub">${escapeHtml(statusText)}</div>
+                  ${reasonSub}
                 </div>
               </div>
-              <button class="quick-rec-btn" onclick="goRecordToday('${m.id}')">${rec ? "수정" : "기록하기"}</button>
+              <button class="quick-rec-btn ${rec ? "done-btn" : ""}" onclick="goRecordToday('${m.id}')">${rec ? "수정" : "기록하기"}</button>
             </div>
             <div class="member-ex-chips">${chipsHtml}</div>
-            <div class="praise-bar">
-              <div class="praise-btns">
-                <button class="praise-btn" onclick="addPraise('${m.id}','best')">👍 최고야 <strong>${praiseObj.best || 0}</strong></button>
-                <button class="praise-btn" onclick="addPraise('${m.id}','cool')">🌟 멋져 <strong>${praiseObj.cool || 0}</strong></button>
-                <button class="praise-btn" onclick="addPraise('${m.id}','fight')">🔥 파이팅 <strong>${praiseObj.fight || 0}</strong></button>
-              </div>
-            </div>
           </div>
         `;
       }).join("");
@@ -2135,12 +2038,12 @@
       if (timerState === "running") {
         btn.textContent = "⏸ 일시정지";
         btn.className = "t-btn t-btn-pause";
-        status.textContent = "🔥 열심히 운동 중!";
+        status.textContent = "열심히 운동 중";
         circle.style.stroke = "#34D399";
       } else if (timerState === "paused") {
         btn.textContent = "▶ 다시 시작";
         btn.className = "t-btn t-btn-start";
-        status.textContent = "⏸ 잠시 쉬는 중";
+        status.textContent = "잠시 쉬는 중";
         circle.style.stroke = "#FBBF24";
       } else {
         btn.textContent = "▶ 시작하기";
@@ -2156,7 +2059,7 @@
       const sec = String(totalSec % 60).padStart(2, "0");
       document.getElementById("timerDigits").textContent = `${min}:${sec}`;
 
-      const circumference = 2 * Math.PI * 120; // 753.98
+      const circumference = 2 * Math.PI * 120;
       const ratio = timerRemainingMs / (TIMER_TOTAL_SEC * 1000);
       const offset = circumference * (1 - ratio);
       document.getElementById("timerCircle").style.strokeDashoffset = offset;
@@ -2234,7 +2137,7 @@
         return `
           <button class="m-tab ${activeCls}" onclick="selectRecordMember('${m.id}')">
             <span>${m.emoji} ${escapeHtml(m.name)}</span>
-            ${hasRec ? `<span style="font-size:11px;">●</span>` : ""}
+            ${hasRec ? `<span style="font-size:10px;">●</span>` : ""}
           </button>
         `;
       }).join("");
@@ -2525,7 +2428,6 @@
     }
 
     function renderStats() {
-      // 멤버 필터 버튼
       const filterWrap = document.getElementById("statsMemberFilters");
       const filters = [{ id: "all", label: "👨‍👩‍👧 가족 전체" }].concat(
         appState.members.map(m => ({ id: m.id, label: `${m.emoji} ${m.name}` }))
@@ -2538,10 +2440,10 @@
 
       const memberIds = getMemberIdsForFilter();
       const y = statsAnchorDate.getFullYear();
-      const m = statsAnchorDate.getMonth(); // 0~11
+      const m = statsAnchorDate.getMonth();
 
       let title = "";
-      let buckets = []; // { label, dates }
+      let buckets = [];
       let allPeriodDates = [];
 
       if (statsPeriod === "week") {
@@ -2559,7 +2461,6 @@
         const firstDay = formatDate(new Date(y, m, 1));
         const lastDay = formatDate(new Date(y, m + 1, 0));
         allPeriodDates = getDatesInRange(firstDay, lastDay);
-        // 1주차 ~ 5주차 분할
         for (let w = 0; w < 5; w++) {
           const slice = allPeriodDates.slice(w * 7, (w + 1) * 7);
           if (slice.length > 0) {
@@ -2595,7 +2496,6 @@
 
       document.getElementById("statsPeriodTitle").textContent = title;
 
-      // 목표 기준 (현재 주간 계획의 기준율)
       const refPlan = getPlanForDate(formatDate(statsAnchorDate));
       const targetRate = Number(refPlan.targetRate || 80);
       document.getElementById("chartTargetBadge").textContent = `목표 ${targetRate}%`;
@@ -2614,20 +2514,19 @@
         goalEl.textContent = "기록 없음";
         goalEl.style.color = "var(--sub)";
       } else if (displayRate >= targetRate) {
-        goalEl.textContent = "🎉 목표 달성";
+        goalEl.textContent = "목표 달성";
         goalEl.style.color = "var(--success)";
       } else {
-        goalEl.textContent = "🔥 노력 필요";
+        goalEl.textContent = "노력 필요";
         goalEl.style.color = "var(--danger)";
       }
 
-      // 차트 그리기
       const labels = buckets.map(b => b.label);
       const values = buckets.map(b => {
         const agg = aggregateDates(b.dates, memberIds);
         return agg.rate === null ? 0 : agg.rate;
       });
-      const barColors = values.map(v => v >= targetRate ? "#00B074" : v > 0 ? "#3182F6" : "#E2E8F0");
+      const barColors = values.map(v => v >= targetRate ? "#059669" : v > 0 ? "#2563EB" : "#E2E8F0");
 
       renderStatsChart(labels, values, barColors, targetRate);
       renderHeatmap(y, memberIds);
@@ -2635,6 +2534,7 @@
     }
 
     function renderStatsChart(labels, values, colors, targetRate) {
+      Chart.defaults.font.family = "'NexonLv2Gothic', sans-serif";
       const ctx = document.getElementById("statsChart").getContext("2d");
       if (statsChartInstance) {
         statsChartInstance.destroy();
@@ -2648,13 +2548,13 @@
           ctx.save();
           ctx.beginPath();
           ctx.setLineDash([6, 4]);
-          ctx.strokeStyle = "#F59E0B";
+          ctx.strokeStyle = "#D97706";
           ctx.lineWidth = 2;
           ctx.moveTo(left, yPos);
           ctx.lineTo(right, yPos);
           ctx.stroke();
           ctx.fillStyle = "#D97706";
-          ctx.font = "bold 11px 'NEXON Lv2 Gothic', sans-serif";
+          ctx.font = "bold 11px 'NexonLv2Gothic', sans-serif";
           ctx.fillText(`목표 ${targetRate}%`, right - 54, yPos - 6);
           ctx.restore();
         }
@@ -2668,7 +2568,7 @@
             label: "달성률 (%)",
             data: values,
             backgroundColor: colors,
-            borderRadius: 8,
+            borderRadius: 6,
             maxBarThickness: 32
           }]
         },
@@ -2687,12 +2587,12 @@
             y: {
               beginAtZero: true,
               max: 100,
-              ticks: { callback: v => v + "%", stepSize: 20, font: { size: 11 } },
+              ticks: { callback: v => v + "%", stepSize: 20, font: { family: "'NexonLv2Gothic', sans-serif", size: 11 } },
               grid: { color: "#F1F5F9" }
             },
             x: {
               grid: { display: false },
-              ticks: { font: { size: 11 } }
+              ticks: { font: { family: "'NexonLv2Gothic', sans-serif", size: 12 } }
             }
           }
         },
@@ -2705,7 +2605,7 @@
       const grid = document.getElementById("heatmapGrid");
       const start = new Date(year, 0, 1);
       const end = new Date(year, 11, 31);
-      const padStart = start.getDay(); // 일요일=0 기준 정렬
+      const padStart = start.getDay();
 
       let html = "";
       for (let i = 0; i < padStart; i++) {
@@ -2735,7 +2635,7 @@
       const wrap = document.getElementById("reasonStatsWrap");
       const entries = Object.entries(reasonsMap).sort((a, b) => b[1] - a[1]);
       if (entries.length === 0) {
-        wrap.innerHTML = `<div style="text-align:center; padding:16px 0; color:var(--sub); font-size:13px;">해당 기간에 기록된 미달성 사유가 없습니다. 👍</div>`;
+        wrap.innerHTML = `<div style="text-align:center; padding:16px 0; color:var(--sub); font-size:14px;">해당 기간에 기록된 미달성 사유가 없습니다.</div>`;
         return;
       }
       const total = entries.reduce((sum, [, cnt]) => sum + cnt, 0);
@@ -2777,7 +2677,7 @@
         text: url,
         width: 180,
         height: 180,
-        colorDark: "#191F28",
+        colorDark: "#111827",
         colorLight: "#FFFFFF",
         correctLevel: QRCode.CorrectLevel.H
       });
@@ -2797,35 +2697,30 @@
       canvas.height = 820;
       const ctx = canvas.getContext("2d");
 
-      // 배경 카드
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // 테두리
-      ctx.strokeStyle = "#3182F6";
+      ctx.strokeStyle = "#2563EB";
       ctx.lineWidth = 14;
       ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
 
-      // 제목
-      ctx.fillStyle = "#191F28";
+      ctx.fillStyle = "#111827";
       ctx.textAlign = "center";
-      ctx.font = "bold 46px 'Jua', sans-serif";
+      ctx.font = "bold 44px 'NexonLv2Gothic', sans-serif";
       ctx.fillText("이니가족 홈트레이닝", canvas.width / 2, 122);
 
-      ctx.fillStyle = "#3182F6";
-      ctx.font = "bold 24px 'NEXON Lv2 Gothic', sans-serif";
+      ctx.fillStyle = "#2563EB";
+      ctx.font = "bold 24px 'NexonLv2Gothic', sans-serif";
       ctx.fillText("매일 저녁 30분 · 가족 건강 챌린지", canvas.width / 2, 172);
 
-      // QR 코드 중앙 배치
       ctx.drawImage(source, (canvas.width - 380) / 2, 225, 380, 380);
 
-      // 하단 안내
-      ctx.fillStyle = "#475569";
-      ctx.font = "bold 24px 'NEXON Lv2 Gothic', sans-serif";
+      ctx.fillStyle = "#334155";
+      ctx.font = "bold 24px 'NexonLv2Gothic', sans-serif";
       ctx.fillText("스마트폰 카메라로 스캔해 바로 시작하세요!", canvas.width / 2, 685);
 
-      ctx.fillStyle = "#94A3B8";
-      ctx.font = "18px 'NEXON Lv2 Gothic', sans-serif";
+      ctx.fillStyle = "#64748B";
+      ctx.font = "18px 'NexonLv2Gothic', sans-serif";
       ctx.fillText("최초 접속 비밀번호: " + appState.password, canvas.width / 2, 732);
 
       const link = document.createElement("a");
