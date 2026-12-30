@@ -48,6 +48,9 @@ button:disabled{opacity:.45}
 .row{display:flex;align-items:center;gap:6px;font-size:14px}.row>span{flex:1}
 .step{display:flex;align-items:center;gap:2px}.step button{width:40px;padding:0;font-size:20px;line-height:1}.step input{width:44px;height:36px;text-align:center;border:1px solid var(--line);border-radius:8px;font-size:16px;font-weight:700;background:#fff}
 .note{font-size:13px;line-height:1.55;color:var(--gray)}
+.famday{display:grid;grid-template-columns:minmax(200px,270px) 1fr auto auto;gap:12px;align-items:center;background:#fff;border:2px solid var(--teal);border-radius:14px;padding:6px 12px;margin-bottom:8px}.famday .note{line-height:1.4}.famday select{height:40px;border-radius:8px;border:1px solid var(--line);background:#fff;padding:0 6px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chips{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:min(4.4vh,17px)}.chips button{background:rgba(255,255,255,.18);color:#fff}.chips button.on{background:var(--gold);color:var(--ink);font-weight:700}
+.wk{display:grid;grid-template-columns:52px 1fr;gap:6px;align-items:center;margin:3px 0}.wk.fam{font-weight:700}
 .cols{display:grid;grid-template-columns:1.05fr 1fr;gap:14px}
 h2{font-size:16px;margin:4px 0 8px}
 .tik{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -60,7 +63,7 @@ dialog{margin:auto;border:0;border-radius:14px;padding:18px;width:min(430px,86vw
 /* 준비, 안내 */
 #ready{background:rgba(8,16,22,.72);display:flex;align-items:center;justify-content:center;gap:5vw}
 #ready h1{font-size:min(8vh,32px);color:var(--gold);margin-bottom:8px}#ready ol{padding-left:1.3em;font-size:min(4.7vh,19px);line-height:1.75}
-#ready .side{display:flex;flex-direction:column;gap:10px;min-width:210px}#ready .go{font-size:24px;padding:16px}
+#ready .side{display:flex;flex-direction:column;gap:8px;min-width:210px}#ready .go{font-size:24px;padding:16px}
 #msg{color:#ffc3b5;font-size:15px;line-height:1.5;max-width:240px}
 /* 게임 화면 */
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.75),0 0 2px #000}
@@ -69,9 +72,11 @@ dialog{margin:auto;border:0;border-radius:14px;padding:18px;width:min(430px,86vw
 #big{font-size:9vh;font-weight:700;line-height:1.15;color:#ffd75a}#sub{font-size:4.9vh;line-height:1.35}
 #bar{margin:1vh auto 0;width:38vw;height:2.8vh;border-radius:9px;background:rgba(5,12,18,.65);overflow:hidden}#bar i{display:block;height:100%;width:0;background:#4fd68a}
 #lt{position:absolute;left:calc(3vw + env(safe-area-inset-left));top:17vh;font-size:5.6vh;line-height:1.35}#lt em{display:block;font-style:normal;font-weight:700;font-size:24vh;line-height:1}
+#rt span{opacity:.75;font-size:.82em}#rt span.now{opacity:1;color:#ffd75a;font-weight:700}
 #rt{position:absolute;right:calc(3vw + env(safe-area-inset-right));top:3vh;font-size:6vh;text-align:right;line-height:1.4}
 #low{position:absolute;left:3vw;right:27vw;bottom:3vh;font-size:5.2vh;color:#ffb39f}
 #fps{position:absolute;left:calc(10px + env(safe-area-inset-left));bottom:3px;font-size:11px;opacity:.75}
+#sound{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);background:var(--gold);font-size:20px;padding:14px 22px}
 #exit{position:fixed;left:calc(12px + env(safe-area-inset-left));top:10px;background:rgba(8,16,22,.6);color:#fff}
 #cam{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:12px;width:21vw;max-width:360px;border-radius:10px;overflow:hidden;border:3px solid #fff;background:#000}
 #cam.bad{border-color:#ff5a3c}#cam.good{border-color:#4fd68a}
@@ -87,6 +92,7 @@ dialog{margin:auto;border:0;border-radius:14px;padding:18px;width:min(430px,86vw
 <div id="hud" hidden><div class="c"><div id="big"></div><div id="sub"></div><div id="bar"><i></i></div></div><div id="lt"></div><div id="rt"></div><div id="low"></div><div id="fps"></div></div>
 <div id="cam" hidden><video id="video" playsinline muted autoplay></video><canvas id="bones"></canvas></div>
 <button id="exit" hidden>나가기</button>
+<button id="sound" hidden>화면을 누르면 소리가 켜져요</button>
 <div id="home" class="safe" hidden></div>
 <div id="family" class="safe sheet" hidden></div>
 <div id="coupon" class="safe sheet" hidden></div>
@@ -111,6 +117,8 @@ const SET = {
   legKnee:   [120, 135, 145],      // 다리 들 때 무릎 펴짐 각도 (180이 완전히 폄)
   pushDown:  [0.72, 0.62, 0.52],   // 내려갔을 때 어깨 높이 (편 자세를 1로 봤을 때)
   // 외식권
+  restSame: 20,         // 혼자 할 때 세트 사이 쉬는 시간(초)
+  swapTime: 8,          // 다음 가족과 자리를 바꾸는 시간(초)
   weekBase: 1, bonusExcused: 1, bonusPerfect: 2
 };
 const ENV = {"room": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/4QAMTmVvR2VvAAAAWP/+ABlCbGVuZGVyOkZpbGU6PHVudGl0bGVkPv/+ACJCbGVuZGVyOkRhdGU6MjAyNi8xMi8zMCAyMjo1ODo1Nf/+ABpCbGVuZGVyOlRpbWU6MDA6MDA6MDA6MDH//gATQmxlbmRlcjpGcmFtZTowMDH//gASQmxlbmRlcjpDYW1lcmE6Y//+ABVCbGVuZGVyOlNjZW5lOlNjZW5l//4AHUJsZW5kZXI6UmVuZGVyVGltZTowMDowMy4xMv/+ACZCbGVuZGVyOmN5Y2xlcy5WaWV3TGF5ZXIuc2FtcGxlczoyMDD//gAuQmxlbmRlcjpjeWNsZXMuVmlld0xheWVyLnRvdGFsX3RpbWU6MDA6MDMuMTD//gAvQmxlbmRlcjpjeWNsZXMuVmlld0xheWVyLnJlbmRlcl90aW1lOjAwOjAzLjA4//4AOEJsZW5kZXI6Y3ljbGVzLlZpZXdMYXllci5zeW5jaHJvbml6YXRpb25fdGltZTowMDowMC4wMv/iAfBJQ0NfUFJPRklMRQABAQAAAeBsY21zBCAAAG1udHJSR0IgWFlaIAfiAAMAFAAJAA4AHWFjc3BNU0ZUAAAAAHNhd3NjdHJsAAAAAAAAAAAAAAAAAAD21gABAAAAANMtaGFuZHnpv1ZaPgG2gyOFVUb3T6oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACmRlc2MAAAD8AAAAJGNwcnQAAAEgAAAAInd0cHQAAAFEAAAAFGNoYWQAAAFYAAAALHJYWVoAAAGEAAAAFGdYWVoAAAGYAAAAFGJYWVoAAAGsAAAAFHJUUkMAAAHAAAAAIGdUUkMAAAHAAAAAIGJUUkMAAAHAAAAAIG1sdWMAAAAAAAAAAQAAAAxlblVTAAAACAAAABwAcwBSAEcAQm1sdWMAAAAAAAAAAQAAAAxlblVTAAAABgAAABwAQwBDADAAAFhZWiAAAAAAAAD21gABAAAAANMtc2YzMgAAAAAAAQw/AAAF3f//8yYAAAeQAAD9kv//+6H///2iAAAD3AAAwHFYWVogAAAAAAAAb6AAADjyAAADj1hZWiAAAAAAAABilgAAt4kAABjaWFlaIAAAAAAAACSgAAAPhQAAtsRwYXJhAAAAAAADAAAAAmZpAADypwAADVkAABPQAAAKW//bAEMABAMDAwMCBAMDAwQEBAUGCgYGBQUGDAgJBwoODA8ODgwNDQ8RFhMPEBURDQ0TGhMVFxgZGRkPEhsdGxgdFhgZGP/bAEMBBAQEBgUGCwYGCxgQDRAYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGP/AABEIAEAAgAMBIgACEQEDEQH/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/2gAMAwEAAhEDEQA/AEVQe1SBKFWpVWvOTPQaGCP2qVYTjGKmRKvW9uHHSqRLM37KxHQ0n2Ru610sOns/AWr8egySfw1ajchs4hrYjtUDxla7S90CaGItsP5VyWoEQZBxmhxsCkUHYqc5qM3GB1qnc3yLn5qoPqCY+9UlXNk3hHANN+1e9YJvgTw1PW7z3pDN1bjmpBLnvWLHcZq5FJkUrjSNFXpwOevSqyMTVhelK4+U1PscoP3D9KeLZx/CRX11LqXwyuD++/4R6Qn+/DGT+oqjJ4W+FOt3ItobbSzcScKttNsbPsFOM/hWypLuY+28j5TbMQ+YYq7Z3sKAbnH416H8YfAGleFpbA6TLOI7lXykpB2kY6HHvXjs9i6n5ZWocOV2GpqSueo6NNZSld8ic+9ep6BpHh8Wn2zUL+1hhVcl5JFAH518f6jPqlsQbe9dBXrH7P8A4X03xh4zuofEpuL+G2tDOsTzMql96qCcEdAxq4T1tYznHS9zrviD4x8Jw2r23h9nvpcH544/kH/AulfKvibxrqMWrS20lo0bDkjIzzX0H4k+JNncPq3g7SPAulWulM7LBqycyvGJNwJyMjpjk18zeNTDL40vGjIKkJgj/dFVFxqT5b3OeVVqnzRKD+KZn/1kUnPvTV8QxPwXKH/a4r6Z+EHwi+FvjX4BW+palqJh11jOsokuUVFcOwXKlScbdpxXybqdklrqd1aFwywyNGHUZDYJH9Kapxdx+1nFJ9/kdHFqoY/e/WtGG/LEc151F5sdyixyEAsBjsea7fT7EnG5mrKpS5TelW5zpLWcuRzW9ZQvMQFGaztL0kPtyTXt/wAGfh9pPiTxRPbas8/kxWxmCxMAWIZRgnHT5qzjDmdjZ1OVXPOYrCTAyKsCxdRkqcYr6yt/Cvwk0Z/LNvpLSL1NxP5p/EEkfpUsHiT4Vr4jfQ4ItFS5ji84lbaMJt4/ix15pulFbslVm9kfKt7bpd67JqX2UJK8vmfK7YBzn1rt9J8batp2oW91b2VjE0Lbw5jYn+dcQ96NuUT8azbrW7iFtrDAPHXFcixVTqzseGp9Edh8UfiJr3iC6sjPJbMsCMAFjxySP8K8zbXdWlz8kOO5K/8A16S8uprt/NZ/xPYVQe7s2iIiu4TkYJLiiVec3eIKjTgrMWaPVtWby4nRW4wFQnOfxr2n4KaZ488OeJZL7SY9LuJp7VonguyyhlyrcFc4OVFcbFqOj2FrA1vNbpIqDcqEEuPw5r0XwBqc1tq8GqpOEiU/LFnt6msI4mqpJtWXoavD0nFpO7MXxl4C13wp4NvdZv8AwzqcYi+ZrmO5jmhQFgMlFG4DBxnNfLF74evoPEtxez3sEkdyPNiV5wpVT0BDGv0z8c3NpqvwF8QySupV9JmJHX5vLJHH+8BX5x6nawXMh3gAjpkV2qoqMlKOtzzVho1IuNrWZ03hXxte+FvDLabGLMgOzhxcRnOfzNeQ6xbahJr3nw6lHslV2cRguA2R7deTXXpbRJa7BDHk8FtvNVZNPOc7Tj8qf1tq9jRYNaXexy+mQXEKTLdAzyeYGjfOMD0I+tdbY6veJgtDHx7H/GqzWogQswAHXJqaF7YRqfOQk8nmodac9S1Rpw0Ow0/xDfRBf3MP5H/GvVvhr8QNZ0TXZLu1khiaS3aE7o8ggkHv7gV4raXFp5Kq9xGD2O4cV12lyz27o8Q81e+OtZ+3nBps1VGnNNI9fl8T30tz5s1tZy5PXyyP1BqgurBPFj62NJt/NeIRbQzbcDHPXrxXMwXqsgy+xvRjg1YMhIGOc+9TLETfUuOHguhkveW6LzKp+rf/AF6xr/XtJhH76SN2HQK24/pXl/nMV5ZjTfNr1Y5RD7UjxZ53P7MLHR6x4ie+BhtUMMR4bnlqwt2T1qHzM0qv3r06NGFGPLBWR5FevUry56juzudGki+xowA3YwTXX6J4mutHkzHiSPvGx/lXmGn6l9mQKW4rXi1q3PDOB+NVVpQqx5Jq6MqVWpQnz03ZnuD/ABNjvPC91pkkzwCaIoVJ4ORXhNzd6eZ3DSxZBIwTVv8Ata1I/wBYD+NYmpWFjey+dFcIjnrz1rzHk9JP3ZNHrxz2q/jimSPeaeoyblOPSs661myQYiVpW7elUZNJlUna6N9DUBspAxG3mnHKqafvNscs5qNe7FIhu7u4vW+f5U/uioUi5q39mYdRQIiP4a9GFKNNcsVZHmVK06kuabuxIhtrp9C8TSaawiuEaaHsQfmX6etc2BjjpTxxzU1aMKseWauVRrzoy5oOzPWrPxFpN4F2XcX+7J8pH4GtMPZkb45VP0OB/OvFFeniWQD5S34V5ssoi/hlY9WGdSS9+Fz/2Q==", "fire": "data:image/jpeg;base64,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", "farm": "data:image/jpeg;base64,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"};
@@ -136,44 +144,62 @@ const monday = s => addDay(s, -((toDate(s).getDay() + 6) % 7));
 const md = s => `${+s.slice(5, 7)}월 ${+s.slice(8)}일`;
 function blank(){
   const acc = (name, sq, lg, pu, level) => ({ name, goal: { sq, lg, pu }, level, start: today(), days: {}, ex: {} });
-  return { v: 1, acc: { dad: acc('아빠', 15, 15, 10, 1), mom: acc('엄마', 12, 12, 8, 1), girl: acc('딸', 10, 10, 5, 0) }, use: [], set: { char: 'dad', music: true, voice: true } };
+  return { v: 1, acc: { dad: acc('아빠', 15, 15, 10, 1), mom: acc('엄마', 12, 12, 8, 1), girl: acc('딸', 10, 10, 5, 0) }, use: [], set: { char: 'dad', music: true, voice: true, sets: 3 } };
 }
 let db = blank(), canSave = true;
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.acc) db = { ...db, ...s }; } catch(e){}
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.acc) db = { ...db, ...s, set: { ...db.set, ...s.set } }; } catch(e){}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); canSave = true; } catch(e){ canSave = false; } }
 save(); navigator.storage?.persist?.().catch(() => {});
 
-/* 하루 상태: done 달성, ex 못한 날 인정, pre 시작 전, miss 못함, open 남음 */
+/* 한 사람의 하루: done 달성, ex 못한 날 인정, pre 시작 전, miss 못함, open 남음 */
 function dayState(a, d){
   if (a.days[d]?.done) return 'done';
   if (a.ex[d] !== undefined) return 'ex';
   if (d < a.start) return 'pre';
   return d < today() ? 'miss' : 'open';
 }
-function weekOf(a, mon){
-  const s = DAYN.map((_, i) => dayState(a, addDay(mon, i)));
-  const has = k => s.includes(k);
-  const settled = !has('miss') && !has('open') && has('done');
-  const bonus = settled ? (has('ex') || has('pre') ? SET.bonusExcused : SET.bonusPerfect) : 0;
-  const maybe = has('miss') ? 0 : (has('ex') || has('pre') ? SET.bonusExcused : SET.bonusPerfect);
-  return { s, bonus, maybe, settled, total: SET.weekBase + bonus };
+/* 가족의 하루: 세 명이 모두 달성해야 done. 못한 날로 인정한 사람이 있고 나머지가 모두 달성하면 ex */
+function famDay(d){
+  const s = WHO.map(k => dayState(db.acc[k], d));
+  if (s.every(x => x === 'done')) return 'done';
+  if (s.every(x => x === 'done' || x === 'ex')) return 'ex';
+  if (s.every(x => x === 'pre')) return 'pre';
+  return d < today() ? 'miss' : 'open';
 }
-function weeks(a){ const r = []; for (let m = monday(a.start), e = monday(today()); m <= e; m = addDay(m, 7)) r.push(m); return r; }
-const earned = a => weeks(a).reduce((n, m) => n + weekOf(a, m).total, 0);
-const used = k => db.use.filter(u => u.who === k).reduce((n, u) => n + u.n, 0);
-const left = k => earned(db.acc[k]) - used(k);
+function weekOf(mon){
+  const days = DAYN.map((_, i) => addDay(mon, i)), s = days.map(famDay), has = k => s.includes(k);
+  const worked = days.some(d => WHO.some(k => db.acc[k].days[d]?.done));
+  const settled = !has('miss') && !has('open') && worked, plus = has('ex') || has('pre') ? SET.bonusExcused : SET.bonusPerfect;
+  return { s, settled, bonus: settled ? plus : 0, maybe: has('miss') ? 0 : plus, total: SET.weekBase + (settled ? plus : 0) };
+}
+const famStart = () => WHO.map(k => db.acc[k].start).sort()[0];
+function weeks(){ const r = []; for (let m = monday(famStart()), e = monday(today()); m <= e; m = addDay(m, 7)) r.push(m); return r; }
+const earned = () => weeks().reduce((n, m) => n + weekOf(m).total, 0);
+const used = () => db.use.reduce((n, u) => n + u.n, 0);
+const left = () => Math.max(0, earned() - used());
+const waiting = d => WHO.filter(k => !['done', 'ex'].includes(dayState(db.acc[k], d)));   // 아직 안 끝난 가족
 
 /* ===================================================================
-   소리: 효과음, 음성, 배경음악 (모두 코드로 직접 연주)
+   소리: 녹음된 음성(voice.mp3)과 배경음악(music_*.mp3)을 재생
 =================================================================== */
-let ac, master, musicGain, musicNode, musicName = '', talking = 0;
-const buffers = {};
-function audioOn(){
+const VOICE = {"하나": [0.0, 0.291], "둘": [0.411, 0.397], "셋": [0.928, 0.319], "넷": [1.366, 0.294], "다섯": [1.781, 0.39], "여섯": [2.29, 0.405], "일곱": [2.815, 0.468], "여덟": [3.403, 0.506], "아홉": [4.029, 0.483], "열": [129.669, 0.525], "열하나": [5.184, 0.556], "열둘": [5.86, 0.522], "열셋": [6.502, 0.511], "열넷": [7.133, 0.544], "열다섯": [7.797, 0.537], "열여섯": [8.454, 0.589], "열일곱": [9.164, 0.609], "열여덟": [9.893, 0.733], "열아홉": [10.747, 0.436], "스물": [11.302, 0.569], "스물하나": [11.991, 0.605], "스물둘": [12.716, 0.608], "스물셋": [13.444, 0.646], "스물넷": [14.21, 0.432], "스물다섯": [14.763, 0.703], "스물여섯": [15.586, 0.641], "스물일곱": [16.347, 0.71], "스물여덟": [17.177, 0.765], "스물아홉": [18.062, 0.683], "서른": [18.865, 0.485], "서른하나": [19.47, 0.642], "서른둘": [20.232, 0.682], "서른셋": [21.034, 0.572], "서른넷": [21.726, 0.511], "서른다섯": [22.357, 0.679], "서른여섯": [23.155, 0.65], "서른일곱": [23.926, 0.621], "서른여덟": [24.667, 0.716], "서른아홉": [25.503, 0.535], "마흔": [26.158, 0.581], "마흔하나": [26.859, 0.698], "마흔둘": [27.677, 0.618], "마흔셋": [28.415, 0.621], "마흔넷": [29.156, 0.64], "마흔다섯": [29.916, 0.658], "마흔여섯": [30.694, 0.584], "마흔일곱": [31.398, 0.65], "마흔여덟": [32.168, 0.714], "마흔아홉": [33.002, 0.6], "쉰": [33.722, 0.362], "쉰하나": [34.204, 0.628], "쉰둘": [34.952, 0.559], "쉰셋": [35.631, 0.536], "쉰넷": [36.288, 0.549], "쉰다섯": [36.956, 0.627], "쉰여섯": [37.703, 0.675], "쉰일곱": [38.497, 0.412], "쉰여덟": [39.029, 0.661], "쉰아홉": [39.811, 0.532], "예순": [40.463, 0.544], "예순하나": [41.127, 0.623], "예순둘": [41.871, 0.717], "예순셋": [42.708, 0.664], "예순넷": [43.492, 0.614], "예순다섯": [44.227, 0.694], "예순여섯": [45.04, 0.663], "예순일곱": [45.824, 0.68], "예순여덟": [46.623, 0.782], "예순아홉": [47.525, 0.682], "일흔": [48.327, 0.499], "일흔하나": [48.946, 0.677], "일흔둘": [49.743, 0.705], "일흔셋": [50.568, 0.531], "일흔넷": [51.22, 0.501], "일흔다섯": [51.84, 0.581], "일흔여섯": [52.541, 0.616], "일흔일곱": [53.277, 0.548], "일흔여덟": [53.945, 0.741], "일흔아홉": [54.805, 0.571], "여든": [55.497, 0.519], "여든하나": [56.136, 0.603], "여든둘": [56.859, 0.478], "여든셋": [57.457, 0.611], "여든넷": [58.188, 0.496], "여든다섯": [58.804, 0.75], "여든여섯": [59.674, 0.735], "여든일곱": [60.53, 0.611], "여든여덟": [61.261, 0.725], "여든아홉": [62.106, 0.598], "아흔": [62.825, 0.524], "아흔하나": [63.468, 0.654], "아흔둘": [64.243, 0.644], "아흔셋": [65.007, 0.579], "아흔넷": [65.706, 0.465], "아흔다섯": [66.291, 0.662], "아흔여섯": [67.074, 0.568], "아흔일곱": [67.761, 0.685], "아흔여덟": [68.566, 0.739], "아흔아홉": [69.425, 0.624], "아빠": [70.169, 0.481], "엄마": [70.77, 0.46], "딸": [71.35, 0.409], "운동을 시작할게요": [71.879, 1.222], "앉았다 일어나기": [73.222, 0.988], "누워서 다리 들기": [74.33, 1.062], "무릎 팔굽혀펴기": [75.512, 1.258], "카메라를 보고 서요": [76.89, 1.065], "TV와 나란히, 등을 대고 누워요": [78.075, 1.85], "TV와 나란히 엎드려 무릎을 바닥에 대요": [80.045, 2.58], "시작!": [82.745, 0.484], "목표 달성!": [83.349, 0.774], "세 개 남았어요": [84.243, 0.935], "오늘 목표를 모두 달성했어요": [85.297, 1.587], "운동 끝! 수고했어요": [87.005, 1.444], "가족 모두 오늘 운동을 완료했어요": [88.569, 1.973], "이번 주 가족 외식권을 받았어요! 축하해요!": [90.662, 3.053], "아직 운동할 가족이 남았어요": [93.835, 1.778], "조금 더 깊이 앉아요": [95.733, 1.146], "무릎을 쭉 펴요": [96.999, 0.999], "다리를 직각까지 더 들어요": [98.118, 1.504], "허리와 엉덩이를 곧게 펴요": [99.742, 1.628], "조금 더 내려가요": [101.49, 0.929], "출동!": [102.539, 0.521], "제자리에서 무릎을 번갈아 높이 들어요": [103.181, 2.324], "불을 꺼요!": [105.625, 0.779], "불꽃 쪽으로 손을 쭉 뻗어요": [106.524, 1.879], "연기다!": [108.523, 0.511], "연기가 내려오면 무릎을 굽혀 몸을 낮춰요": [109.154, 2.617], "몸을 낮춰요!": [111.891, 0.875], "사과를 따요!": [112.885, 0.843], "머리 위 사과로 손을 높이 뻗어요": [113.848, 1.928], "떨어지는 사과를 받아요!": [115.897, 1.218], "옆으로 걸어가 손으로 받아요": [117.234, 1.647], "옆구리를 늘여요!": [130.313, 1.012], "두 손을 머리 위로 들고 옆으로 기울여요": [120.106, 2.251], "오른쪽으로!": [122.478, 0.799], "왼쪽으로!": [123.396, 0.695], "임무 완료! 정말 잘했어요!": [124.211, 2.081], "준비": [126.412, 0.536], "카메라 앞에 서주세요": [127.069, 1.289], "소리가 잘 들리나요?": [128.478, 1.071], "차례예요": [131.445, 0.674], "다음 차례예요": [132.239, 0.841], "첫 번째 세트": [133.2, 0.925], "두 번째 세트": [134.245, 0.883], "세 번째 세트": [135.248, 1.013], "네 번째 세트": [136.38, 0.84], "다섯 번째 세트": [137.34, 0.979], "마지막 세트예요": [138.439, 1.08], "세트 완료!": [139.639, 0.708], "다음 운동으로 넘어가요": [140.467, 1.351], "자리를 바꿔 주세요": [141.938, 1.205], "잠깐 쉬었다가 다시 해요": [143.264, 1.373], "가족 운동을 시작할게요": [144.757, 1.444], "모두 수고했어요": [146.32, 0.943], "오늘은 패스했어요": [147.383, 1.157]}, LOOP = {"fire": 13.91304347826087, "farm": 17.142857142857142, "train": 15};
+let ac, master, musicGain, voiceGain, musicNode = null, musicName = '', voiceEnd = 0, voiceNodes = [], keepAlive;
+const clips = {};
+const getClip = f => clips[f] ||= fetch(f + '?v=3').then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const c = ac || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100); const p = c.decodeAudioData(b, ok, no); p?.catch?.(no); })).catch(e => { delete clips[f]; throw e; });
+function silentWav(){ const n = 8000, b = new DataView(new ArrayBuffer(44 + n)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); b.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); w(36, 'data'); b.setUint32(40, n, true); for (let i = 0; i < n; i++) b.setUint8(44 + i, 128); return URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' })); }
+function audioOn(){   // 화면을 누를 때마다 호출해서 소리가 막혀 있으면 다시 켬
   try {
-    if (!ac){ ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createDynamicsCompressor(); master.connect(ac.destination); musicGain = ac.createGain(); musicGain.gain.value = 0; musicGain.connect(master); }
-    ac.resume();
-  } catch(e){}
+    if (!ac){
+      try { navigator.audioSession.type = 'playback'; } catch(e){}
+      ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createDynamicsCompressor(); master.threshold.value = -8; master.ratio.value = 6; master.connect(ac.destination);
+      musicGain = ac.createGain(); musicGain.gain.value = 0; musicGain.connect(master); voiceGain = ac.createGain(); voiceGain.gain.value = 1.9; voiceGain.connect(master); ac.onstatechange = soundNote;
+      keepAlive = new Audio(silentWav()); keepAlive.loop = true; keepAlive.setAttribute('playsinline', '');   // 아이폰 무음 스위치에서도 들리게 함
+    }
+    if (ac.state !== 'running') ac.resume().then(soundNote).catch(() => {});
+    if (keepAlive.paused) keepAlive.play().catch(() => {});
+  } catch(e){ console.error(e); }
 }
+function soundNote(){ const m = $('sound'); if (m) m.hidden = !(screenName === 'play' && ac && ac.state !== 'running'); }
 function beep(f, len = .12, type = 'triangle', vol = .22, when = 0){
   if (!ac) return;
   const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + when;
@@ -181,108 +207,41 @@ function beep(f, len = .12, type = 'triangle', vol = .22, when = 0){
   o.connect(v).connect(master); o.start(t); o.stop(t + len);
 }
 const fanfare = () => [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, .4, 'triangle', .25, i * .13));
-function duck(on){ if (musicGain) musicGain.gain.setTargetAtTime(db.set.music && musicNode ? (on ? .13 : .42) : 0, ac.currentTime, .08); }
-let koVoice = null;
-const pickVoice = () => { try { koVoice = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').startsWith('ko')) || null; } catch(e){} };
-pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch(e){}
-const spoken = [];
-function say(text, queue = false){
-  spoken.push(text);
-  if (!db.set.voice) return;
-  try {
-    if (!queue) speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; if (koVoice) u.voice = koVoice; u.rate = 1.08; u.volume = 1;
-    talking = performance.now(); duck(true); u.onend = u.onerror = () => duck(false); setTimeout(() => { if (performance.now() - talking > 3500) duck(false); }, 4000);
-    speechSynthesis.speak(u);
-  } catch(e){}
+function level(){   // 말하는 동안에는 음악을 줄임
+  if (!musicGain) return; const g = musicGain.gain, t = ac.currentTime, on = musicNode && db.set.music; g.cancelScheduledValues(t);
+  if (on && voiceEnd > t){ g.setTargetAtTime(.34, t, .05); g.setTargetAtTime(.8, voiceEnd, .15); } else g.setTargetAtTime(on ? .8 : 0, t, .1);
 }
 const ONE = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉'], TEN = ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'];
 const koNum = n => n > 0 && n < 100 ? TEN[Math.floor(n / 10)] + ONE[n % 10] : String(n);
-
-/* 배경음악 악보: 소방관(긴박함), 농장(경쾌함), 홈트레이닝(긴장감) */
-const SONG = {
-  fire: { bpm: 138, bars: 8, play(k){
-    const root = [38, 38, 34, 34, 36, 36, 33, 33];
-    for (let b = 0; b < 8; b++){
-      const r = root[b], minor = [0, 7, 12, 15];
-      for (let i = 0; i < 16; i++){
-        k.synth(b, i, r + (i % 8 === 6 ? 12 : 0), .16, 'sawtooth', .17, 520 + 260 * Math.sin((b * 16 + i) / 128 * 6.28));
-        if (i % 4 === 0) k.kick(b, i, .9); if (i % 8 === 4) k.snare(b, i, .5);
-        k.hat(b, i, i % 4 === 2 ? .16 : .07);
-        if ([0, 3, 6, 10, 12].includes(i)) k.synth(b, i, r + 24 + minor[(i + b) % 4], .2, 'square', .055, 1900);
-      }
-      k.pad(b, [r + 12, r + 19, r + 24, r + 27 + (b % 4 > 1 ? 1 : 0)], .05);
-      if (b % 2) [12, 13, 14, 15].forEach((i, j) => k.tom(b, i, 160 - j * 22, .5));
-      if (b % 4 === 0) k.synth(b, 0, r + 36, 1.7, 'sawtooth', .05, 1500, 7);
-      if (b % 4 === 0) k.crash(b, 0, .2);
-    }
-  } },
-  farm: { bpm: 112, bars: 8, play(k){
-    const ch = [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 65, 67]];
-    const mel = [[76, 0, 79, 0, 76, 74, 72, 0], [72, 0, 76, 0, 81, 79, 76, 0], [77, 0, 76, 74, 72, 0, 69, 0], [71, 0, 74, 0, 79, 0, 0, 0], [84, 0, 83, 79, 76, 0, 79, 0], [81, 0, 79, 76, 72, 0, 76, 0], [77, 79, 81, 0, 79, 77, 76, 0], [74, 0, 71, 0, 67, 0, 0, 0]];
-    ch.forEach((c, b) => {
-      [0, 3, 4, 6, 8, 11, 12, 14].forEach((i, j) => c.forEach((n, q) => k.pluck(b, i + q * .08, n, .32, j % 2 ? .05 : .085)));
-      mel[b].forEach((n, i) => n && k.bell(b, i * 2, n, .11));
-      k.synth(b, 0, c[0] - 24, .34, 'triangle', .3, 700); k.synth(b, 8, c[0] - 17, .3, 'triangle', .24, 700); k.synth(b, 14, c[0] - 12, .15, 'triangle', .18, 700);
-      for (let i = 0; i < 16; i += 2) k.hat(b, i, i % 4 ? .09 : .05);
-      k.kick(b, 0, .5); k.kick(b, 8, .5); k.clap(b, 4, .24); k.clap(b, 12, .24); if (b % 2) k.clap(b, 15, .13);
-    });
-  } },
-  train: { bpm: 128, bars: 8, play(k){
-    const root = [40, 40, 43, 43, 36, 36, 38, 39], ost = [0, 7, 12, 7, 15, 12, 7, 12, 0, 7, 12, 7, 14, 12, 10, 7];
-    root.forEach((r, b) => {
-      for (let i = 0; i < 16; i++){
-        if (i % 4) k.synth(b, i, r - (i % 4 === 3 ? 0 : 12), .13, 'sawtooth', .22, 380 + b * 70);
-        k.synth(b, i, r + 24 + ost[i], .1, 'sawtooth', .042 + .012 * (i % 4 === 0), 900 + 1500 * (b * 16 + i) / 128);
-        if (i % 4 === 0) k.kick(b, i, 1); if (i % 4 === 2) k.hat(b, i, .2); else k.hat(b, i, .06);
-        if (i % 8 === 4) k.clap(b, i, .4);
-      }
-      k.pad(b, [r, r + 12, r + 19, r + 24 + (b % 2 ? 1 : 0)], .055);
-      if (b % 4 === 3) for (let i = 8; i < 16; i++) k.snare(b, i, .1 + (i - 8) * .05);
-      if (b % 4 === 0){ k.crash(b, 0, .22); k.boom(b, 0, .8); }
-      if (b === 7) k.rise(b, 0, .13);
-    });
-  } }
-};
-async function makeSong(name){
-  const s = SONG[name], sr = 44100, st = 60 / s.bpm / 4, L = st * 16 * s.bars;
-  const c = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, Math.ceil(L * 2 * sr), sr);
-  const out = c.createDynamicsCompressor(); out.threshold.value = -14; out.ratio.value = 5; const g = c.createGain(); g.gain.value = .8; out.connect(g).connect(c.destination);
-  const echo = c.createDelay(1), fb = c.createGain(), wet = c.createGain(); echo.delayTime.value = st * 3; fb.gain.value = .34; wet.gain.value = .3; echo.connect(fb).connect(echo); echo.connect(wet).connect(out);
-  const nb = c.createBuffer(1, sr, sr), nd = nb.getChannelData(0); let seed = 7; for (let i = 0; i < sr; i++){ seed = (seed * 16807) % 2147483647; nd[i] = seed / 1073741823 - 1; }
-  const hz = m => 440 * 2 ** ((m - 69) / 12);
-  let off = 0; const at = (b, i) => off + (b * 16 + i) * st + .001;
-  const env = (t, a, d, v) => { const e = c.createGain(); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(v, t + a); e.gain.exponentialRampToValueAtTime(.0004, t + a + d); return e; };
-  const tone = (t, f, type, a, d, v, cut, dest = out, wetToo = 0) => { const o = c.createOscillator(), e = env(t, a, d, v); o.type = type; o.frequency.value = f; if (cut){ const q = c.createBiquadFilter(); q.frequency.value = cut; q.Q.value = 5; o.connect(q).connect(e); } else o.connect(e); e.connect(dest); if (wetToo) e.connect(echo); o.start(t); o.stop(t + a + d + .02); return o; };
-  const noise = (t, d, v, type, f, q = .7) => { const n = c.createBufferSource(), w = c.createBiquadFilter(), e = env(t, .001, d, v); n.buffer = nb; w.type = type; w.frequency.value = f; w.Q.value = q; n.connect(w).connect(e).connect(out); n.start(t, (t * 7.3) % .5); n.stop(t + d + .02); return w; };
-  const k = {
-    synth: (b, i, m, len, type, v, cut, det = 0) => { tone(at(b, i), hz(m), type, .006, len, v, cut, out, v < .08); if (det || type === 'sawtooth') tone(at(b, i), hz(m) * 1.006, type, .006, len, v * .6, cut); },
-    pad: (b, ns, v) => ns.forEach(n => [-1, 1].forEach(s => { const t = at(b, 0), o = c.createOscillator(), q = c.createBiquadFilter(), e = c.createGain(), p = c.createStereoPanner?.() || c.createGain(); o.type = 'sawtooth'; o.frequency.value = hz(n) * (1 + s * .004); q.frequency.value = 780; if (p.pan) p.pan.value = s * .6; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(v, t + st * 3); e.gain.setValueAtTime(v, t + st * 13); e.gain.linearRampToValueAtTime(0, t + st * 17); o.connect(q).connect(e).connect(p).connect(out); o.start(t); o.stop(t + st * 17); })),
-    pluck: (b, i, m, len, v) => { tone(at(b, i), hz(m), 'triangle', .003, len, v, 0, out, 1); tone(at(b, i), hz(m) * 2, 'sine', .002, len * .5, v * .5, 0); },
-    bell: (b, i, m, v) => { tone(at(b, i), hz(m), 'sine', .003, .6, v, 0, out, 1); tone(at(b, i), hz(m) * 3.99, 'sine', .002, .14, v * .4, 0); },
-    kick: (b, i, v) => { const t = at(b, i), o = tone(t, 150, 'sine', .001, .26, v, 0); o.frequency.setValueAtTime(155, t); o.frequency.exponentialRampToValueAtTime(43, t + .11); noise(t, .012, v * .25, 'highpass', 2000); },
-    boom: (b, i, v) => { const t = at(b, i), o = tone(t, 70, 'sine', .004, 1.5, v, 0); o.frequency.setValueAtTime(74, t); o.frequency.exponentialRampToValueAtTime(30, t + .8); },
-    tom: (b, i, f, v) => { const t = at(b, i), o = tone(t, f, 'sine', .001, .24, v, 0); o.frequency.setValueAtTime(f * 1.5, t); o.frequency.exponentialRampToValueAtTime(f * .7, t + .16); },
-    snare: (b, i, v) => { noise(at(b, i), .16, v, 'highpass', 1500); tone(at(b, i), 190, 'triangle', .001, .09, v * .6, 0); },
-    clap: (b, i, v) => [0, .012, .024].forEach((d, j) => noise(at(b, i) + d, j === 2 ? .15 : .012, v, 'bandpass', 1700, 1.1)),
-    hat: (b, i, v) => noise(at(b, i), i % 4 === 2 ? .07 : .03, v, 'highpass', 7800),
-    crash: (b, i, v) => noise(at(b, i), 1.4, v, 'highpass', 4800),
-    rise: (b, i, v) => { const t = at(b, i), n = c.createBufferSource(), w = c.createBiquadFilter(), e = c.createGain(), D = st * 16; n.buffer = nb; n.loop = true; w.type = 'bandpass'; w.Q.value = 2; w.frequency.setValueAtTime(400, t); w.frequency.exponentialRampToValueAtTime(6500, t + D); e.gain.setValueAtTime(.0005, t); e.gain.exponentialRampToValueAtTime(v, t + D * .98); e.gain.linearRampToValueAtTime(0, t + D); n.connect(w).connect(e).connect(out); n.start(t); n.stop(t + D); }
-  };
-  s.play(k); off = L; s.play(k);                 // 두 번 연주해서 뒤쪽을 반복하면 이음매가 없음
-  const buf = await c.startRendering(), d = buf.getChannelData(0); let pk = 0, sq = 0; for (let i = 0; i < d.length; i++){ pk = Math.max(pk, Math.abs(d[i])); sq += d[i] * d[i]; }
-  return { buf, L, k: Math.min(.95 / pk, .13 / Math.sqrt(sq / d.length)) };   // 곡마다 크기를 비슷하게 맞춤
+const spoken = []; let turn = 0;
+/* 말하기: say(['하나', '목표 달성!']). queue를 켜면 앞말이 끝난 뒤에 이어서 말함 */
+async function say(parts, queue = false){
+  parts = [].concat(parts).filter(Boolean); spoken.push(parts.join(' ')); if (!db.set.voice || !ac) return;
+  if (!queue){ turn++; voiceNodes.forEach(n => { try { n.stop(); } catch(e){} }); voiceNodes = []; voiceEnd = 0; }
+  const my = turn;
+  try {
+    const buf = await getClip('voice.mp3'); if (my !== turn) return;
+    let t = Math.max(ac.currentTime + .02, voiceEnd);
+    for (const p of parts){ const c = VOICE[p]; if (!c) continue; const n = ac.createBufferSource(); n.buffer = buf; n.connect(voiceGain); n.start(t, Math.max(0, c[0] - .01), c[1] + .06); voiceNodes.push(n); n.onended = () => { voiceNodes = voiceNodes.filter(x => x !== n); }; t += c[1] + .1; }
+    voiceEnd = t; level();
+  } catch(e){   // 음성 파일이 없으면 폰의 음성 기능으로 대신함
+    console.error(e); try { const u = new SpeechSynthesisUtterance(parts.join(' ')); u.lang = 'ko-KR'; if (!queue && speechSynthesis.speaking) speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 80); } catch(_){}
+  }
 }
 async function music(name){
-  musicName = name || '';
-  if (musicNode){ const n = musicNode; musicGain.gain.setTargetAtTime(0, ac.currentTime, .15); setTimeout(() => { try { n.stop(); } catch(e){} }, 700); musicNode = null; }
-  if (!name || !ac) return;
+  musicName = name || ''; if (!ac) return;
+  if (musicNode){ const n = musicNode; musicNode = null; level(); setTimeout(() => { try { n.stop(); } catch(e){} }, 500); if (name) await new Promise(r => setTimeout(r, 550)); }
+  if (!name) return;
   try {
-    const s = await (buffers[name] ||= makeSong(name));
-    if (musicName !== name) return;
-    await new Promise(r => setTimeout(r, 250)); if (musicName !== name || musicNode) return;
-    const n = ac.createBufferSource(); n.buffer = s.buf; n.loop = true; n.loopStart = s.L; n.loopEnd = s.L * 2; const lv = ac.createGain(); lv.gain.value = s.k; n.connect(lv).connect(musicGain); n.start(); musicNode = n; duck(false);
+    const buf = await getClip(`music_${name}.mp3`); if (musicName !== name || musicNode) return;
+    const n = ac.createBufferSource(), L = LOOP[name]; n.buffer = buf; n.loop = true; n.loopStart = L * .5; n.loopEnd = L * 1.5; n.connect(musicGain); n.start(); musicNode = n; level();
   } catch(e){ console.error(e); }
+}
+async function soundTest(){
+  const m = $('msg'); audioOn(); db.set.voice = db.set.music = true; save(); if (m) m.textContent = '소리를 재생하는 중입니다';
+  try { await Promise.all([getClip('voice.mp3'), getClip('music_train.mp3')]); } catch(e){ if (m) m.textContent = `${e.message} 파일을 찾지 못했습니다. index.html과 같은 폴더에 올려주세요.`; return; }
+  await music('train'); await say('소리가 잘 들리나요?'); await say(['하나', '둘', '셋'], true); if (m) m.textContent = ac.state === 'running' ? '안 들리면 폰의 미디어 음량, 무음 모드, TV 음량을 확인해 주세요.' : '소리가 막혀 있습니다. 한 번 더 눌러 주세요.';
+  setTimeout(() => { if (screenName !== 'play') music(''); }, 6000);
 }
 
 /* ===================================================================
@@ -300,9 +259,9 @@ const rim = new T.DirectionalLight(0xffffff, 1); scene.add(rim);
 const fill = new T.DirectionalLight(0xffffff, 1); fill.position.set(.6, 1.0, 5); const sky = new T.HemisphereLight(0xffffff, 0x887766, 1); scene.add(fill, sky);
 let zoomIn = 1, screenName = 'home', ratio = Math.min(devicePixelRatio || 1, 1.75);
 function resize(){
-  if (screenName === 'home') camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .15, innerWidth, innerHeight); else if (zoomIn > 1){ const z = zoomIn; camera.setViewOffset(innerWidth * z, innerHeight * z, innerWidth * (z - 1) / 2, innerHeight * (z - 1) * .78, innerWidth, innerHeight); } else camera.clearViewOffset();
+  if (screenName === 'home') camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .10, innerWidth, innerHeight); else if (zoomIn > 1){ const z = zoomIn; camera.setViewOffset(innerWidth * z, innerHeight * z, innerWidth * (z - 1) / 2, innerHeight * (z - 1) * .78, innerWidth, innerHeight); } else camera.clearViewOffset();
   renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  const h = 2 * 30 * Math.tan(T.MathUtils.degToRad(16)); backdrop.position.y = screenName === 'home' ? -h * .15 : 0; const k = Math.max(1, camera.aspect / 2.2); backdrop.scale.set(h * 2.2 * k, h * k, 1);
+  const h = 2 * 30 * Math.tan(T.MathUtils.degToRad(16)); backdrop.position.y = screenName === 'home' ? -h * .10 : 0; const k = Math.max(1, camera.aspect / 2.2); backdrop.scale.set(h * 2.2 * k, h * k, 1);
 }
 addEventListener('resize', resize); resize();
 const texLoad = new T.TextureLoader(), pm = new T.PMREMGenerator(renderer), stageCache = {};
@@ -339,7 +298,7 @@ class Actor {
     // 손가락을 자연스럽게 살짝 굽힘
     for (const n in this.b) if (/^(index|middle|ring|pinky)_0/.test(n)){ const s = n.endsWith('_l') ? 1 : -1, w = Q().setFromAxisAngle(V3(0, 0, 1), -s * .24), pq = this.b[n].parent.getWorldQuaternion(Q()); this.b[n].quaternion.copy(pq.clone().invert().multiply(w.multiply(this.b[n].getWorldQuaternion(Q())))); this.b[n].updateMatrixWorld(true); }
   }
-  dress(k){ this.root.traverse(o => { if (o.isMesh){ const n = o.name; o.visible = !(k === 'fire' ? n.startsWith('cas') : n.startsWith('fire')); if (k === 'fire' && n.startsWith('hair_bun')) o.visible = false; } }); }
+  dress(k){ this.root.traverse(o => { if (o.isMesh){ const n = o.name; o.visible = !(k === 'fire' ? n.startsWith('cas') : n.startsWith('fire')); if (k === 'fire' && n.startsWith('hair_top')) o.visible = false; } }); }
   /* s: {pelvis,chest,head: 회전, dir:{upperarm_l:방향...}, x, yaw, mode, foot} */
   pose(s, dt, snap = false){
     const want = {}, id = Q();
@@ -370,7 +329,7 @@ class Actor {
 }
 const actors = {};
 const gl = new GLTFLoader();
-async function actor(k){ return actors[k] ||= new Actor(await gl.loadAsync(k + '.glb').catch(() => { throw new Error(k + '.glb'); })); }
+async function actor(k){ return actors[k] ||= new Actor(await gl.loadAsync(k + '.glb?v=3').catch(() => { throw new Error(k + '.glb'); })); }
 const D3 = (x, y, z) => V3(x, y, z).normalize();
 function idle(t, k = 0){
   const b = Math.sin(t * 1.7 + k) * .018, q = Q().setFromEuler(new T.Euler(b * .6, Math.sin(t * .5 + k) * .05, b * .5));
@@ -516,7 +475,7 @@ const userX = () => clamp((mm(23, 24).x - base.x) / base.tall * me.tall * 1.02, 
 class Game {   // 서서 하는 몸풀기 게임 틀
   constructor(){ this.name = 'wait'; this.t = 0; this.cal = 0; this.score = 0; base = null; }
   go(name, extra = {}){ this.name = name; this.t = 0; Object.assign(this, { hold: 0, next: 0 }, extra); }
-  intro(title, sub, then){ this.go('intro', { title, text: sub, then }); say(title + ' ' + sub); beep(660, .25); }
+  intro(title, sub, then){ this.go('intro', { title, text: sub, then }); say([title, sub]); beep(660, .25); }
   step(dt, now){
     const on = tracked(now);
     if (this.name === 'wait'){
@@ -551,7 +510,7 @@ class FireGame extends Game {
     } else if (this.name === 'smoke'){
       this.p += dt; const low = drp() > SET.squatDepth, u = smokeMesh.material.uniforms.v; smokeMesh.visible = true;
       if (this.ph === 'rest'){ u.value = Math.max(0, u.value - dt * 1.4); if (this.p > 1.8){ if (this.w >= SET.smokeCount){ this.finish(`걸음 ${this.tot.s} · 불 끄기 ${this.tot.f} · 앉기 ${this.tot.q}`); return; } this.ph = 'down'; this.p = 0; this.hold = 0; say('몸을 낮춰요!'); } }
-      else { u.value = Math.min(1, u.value + dt * 1.25); if (low && this.p > .5) this.hold += dt; const ok = this.hold >= SET.smokeHold; if (ok || this.p > 6){ if (ok){ this.ok++; this.tot.q++; this.score += 50; say(koNum(this.ok) + '!'); beep(880, .25); } this.ph = 'rest'; this.p = 0; this.w++; } }
+      else { u.value = Math.min(1, u.value + dt * 1.25); if (low && this.p > .5) this.hold += dt; const ok = this.hold >= SET.smokeHold; if (ok || this.p > 6){ if (ok){ this.ok++; this.tot.q++; this.score += 50; say(koNum(this.ok)); beep(880, .25); } this.ph = 'rest'; this.p = 0; this.w++; } }
       hud(this.ph === 'down' ? (this.hold > 0 ? '좋아요! 버텨요' : '몸을 낮춰요!') : '', this.ph === 'down' ? '' : '일어서서 준비해요', this.ph === 'down' ? this.hold / SET.smokeHold : null, count(this.ok, '번 성공'), `${this.score}점<br>${Math.min(this.w + 1, SET.smokeCount)} / ${SET.smokeCount}`);
     } else this.ending(dt);
   }
@@ -601,15 +560,30 @@ let camSide = 'l';
 function sidePts(){ const v = s => ['s', 'e', 'w', 'h', 'k', 'a'].reduce((n, k) => n + I(SIDE[s][k]).v, 0); const o = camSide === 'l' ? 'r' : 'l'; if (v(o) > v(camSide) + .5) camSide = o; const s = SIDE[camSide]; return { S: I(s.s), E: I(s.e), W: I(s.w), H: I(s.h), K: I(s.k), A: I(s.a) }; }
 const sideOk = () => { const p = sidePts(); return [p.S, p.H, p.K].every(inFrame); };
 class Train {
-  constructor(k){
-    this.k = k; this.a = db.acc[k]; this.date = today(); const d = this.a.days[this.date]; this.again = !!d?.done; this.n = { sq: 0, lg: 0, pu: 0 }; if (d && !d.done) for (const e of EXK) this.n[e] = d[e] || 0;
-    this.song = 'train'; this.list = EXK.filter(e => this.a.goal[e] > 0 && this.n[e] < this.a.goal[e]); this.i = -1; this.p = 0; this.t = 0; this.ref = 0; this.lastTip = 0; base = null;
-    say(`${this.a.name}, 운동을 시작할게요.`); this.nextEx();
+  /* 가족이 한 세트씩 돌아가며 진행: 운동 → 세트 → 사람 순서 */
+  constructor(ks){
+    this.date = today(); this.sets = db.set.sets; this.ks = WHO.filter(k => ks.includes(k)); this.song = 'train'; this.lastTip = 0; this.p = 0; this.t = 0; base = null; this.d = {}; this.fin = {}; this.extra = {};
+    for (const k of this.ks){ const d = db.acc[k].days[this.date], old = d && !d.done; this.extra[k] = !!d?.done; this.d[k] = { s: { sq: 0, lg: 0, pu: 0, ...(old && d.s) }, p: { sq: 0, lg: 0, pu: 0, ...(old && d.p) } }; }
+    say('가족 운동을 시작할게요'); this.turn(true);
   }
   get side(){ return this.ex ? EX[this.ex].side : false; }
-  nextEx(){ this.i++; this.ex = this.list[this.i]; if (!this.ex) return this.done(); this.ph = 'ready'; this.t = 0; this.cal = 0; this.ref = 0; this.st = 'up'; this.hold = 0; this.best = 0; this.tip = ''; const e = EX[this.ex]; zoomIn = e.side ? 1.4 : 1; resize(); say(`${e.name} ${this.a.goal[this.ex] - this.n[this.ex]}개. ${e.how}.`, true); }
-  keep(done){ if (demo || this.again) return; this.a.days[this.date] = { ...this.n, done }; save(); }
-  done(){ zoomIn = 1; resize(); this.ph = 'end'; this.t = 0; this.hold = 0; this.ex = null; this.keep(true); music(''); fanfare(); const w = weekOf(this.a, monday(this.date)); this.w = w; say(`${this.a.name}, 오늘 목표를 모두 달성했어요. 운동 끝! 수고했어요.`, true); this.nextWho = demo ? null : WHO.find(k => k !== this.k && !db.acc[k].days[this.date]?.done && EXK.some(e => db.acc[k].goal[e] > 0)); }
+  find(){ for (const ex of EXK) for (let set = 1; set <= this.sets; set++) for (const k of this.ks) if (db.acc[k].goal[ex] > 0 && this.d[k].s[ex] < set) return { ex, set, k }; return null; }
+  turn(first){
+    const o = this.find(); if (!o) return this.done(); const same = o.k === this.k, newEx = !first && o.ex !== this.ex, e = EX[o.ex];
+    Object.assign(this, o); this.a = db.acc[o.k]; this.n = this.d[o.k].p[o.ex]; this.ph = 'swap'; this.t = 0; this.wait = first ? 1 : same ? SET.restSame : SET.swapTime; this.cal = 0; this.ref = 0; this.st = 'up'; this.hold = 0; this.best = 0; this.live = 0; this.tip = ''; this.fresh = true; filt = null;
+    if (me !== actors[o.k]){ if (me) me.root.visible = false; me = actors[o.k]; me.dress('cas'); me.root.visible = true; me.x = undefined; }
+    zoomIn = e.side ? 1.4 : 1; resize();
+    say([newEx && '다음 운동으로 넘어가요', same && !first && !newEx && '잠깐 쉬었다가 다시 해요', ...(same ? [] : VOICE[this.a.name] ? [this.a.name, '차례예요'] : ['다음 차례예요']), e.name, this.sets > 1 && o.set === this.sets ? '마지막 세트예요' : ['', '첫', '두', '세', '네', '다섯'][o.set] + ' 번째 세트', (first || newEx || o.set === 1) && e.how], true);
+  }
+  keep(k = this.k){   // 한 개 할 때마다 저장
+    const d = this.d[k], a = db.acc[k], done = EXK.some(e => a.goal[e] > 0) && EXK.every(e => !(a.goal[e] > 0) || d.s[e] >= this.sets); this.fin[k] = done; if (demo || this.extra[k]) return;
+    const r = { s: { ...d.s }, p: { ...d.p }, done }; for (const e of EXK) r[e] = d.s[e] * a.goal[e] + d.p[e]; a.days[this.date] = r; if (done) delete a.ex[this.date]; save();
+  }
+  roster(){ return this.ks.map(k => `<span class="${k === this.k && this.ph !== 'end' ? 'now' : ''}">${esc(db.acc[k].name)} ${this.ph === 'end' || !this.ex ? (this.fin[k] ? '완료' : '') : db.acc[k].goal[this.ex] > 0 ? '●'.repeat(Math.min(this.sets, this.d[k].s[this.ex])) + '○'.repeat(Math.max(0, this.sets - this.d[k].s[this.ex])) : '-'}</span>`).join('<br>'); }
+  done(){
+    zoomIn = 1; resize(); this.ks.forEach(k => this.keep(k)); this.ph = 'end'; this.t = 0; this.ex = null; music(''); fanfare(); this.w = weekOf(monday(this.date)); this.rest = demo ? [] : waiting(this.date); const all = !demo && !this.rest.length;
+    say(['운동 끝! 수고했어요', all && '가족 모두 오늘 운동을 완료했어요', all && this.w.settled && '이번 주 가족 외식권을 받았어요! 축하해요!', this.rest.length > 0 && '아직 운동할 가족이 남았어요'], true);
+  }
   warn(s, now){ this.tip = s; this.tipAt = now; if (now - this.lastTip > 5000){ this.lastTip = now; say(s); } }
   /* 자세 측정: p 진행도, start 시작 자세, good 올바른 자세 */
   measure(){
@@ -629,31 +603,33 @@ class Train {
     if (this.st === 'up'){
       if (m.p > this.best){ this.best = m.p; this.wrong = !m.good; }
       if (m.p >= 1){ if (m.good) this.hold += dt; else this.warn(m.bad, now); if (this.hold > .1){ this.st = 'down'; beep(420, .06, 'sine', .15); } } else this.hold = 0;
-      if (m.start){ if (this.wrong && this.best > .3) this.warn(m.bad, now); else if (this.best > .3 && this.best < 1) this.warn(m.less, now); this.best = 0; }
+      if (m.start){ if (this.t < 1.5) this.best = 0; if (this.wrong && this.best > .3) this.warn(m.bad, now); else if (this.best > .3 && this.best < 1) this.warn(m.less, now); this.best = 0; }
     } else if (m.start && now - (this.lastRep || 0) > 800){
-      this.st = 'up'; this.hold = 0; this.best = 0; this.lastRep = now; this.tip = ''; this.n[this.ex]++; this.keep(false); const n = this.n[this.ex], goal = this.a.goal[this.ex]; beep(880, .12); spark(me.at('spine_02'));
-      if (n >= goal){ say(`${koNum(n)}! ${EX[this.ex].name} 목표 달성!`); this.ph = 'rest'; this.t = 0; } else say(koNum(n) + (goal - n === 3 ? '. 세 개 남았어요' : ''));
+      this.st = 'up'; this.hold = 0; this.best = 0; this.lastRep = now; this.tip = ''; this.n++; const n = this.n, goal = this.a.goal[this.ex], d = this.d[this.k]; beep(880, .12); spark(me.at('spine_02'));
+      if (n >= goal){ d.s[this.ex] = this.set; d.p[this.ex] = 0; this.keep(); say([koNum(n), '세트 완료!', this.fin[this.k] && this.a.name, this.fin[this.k] && '오늘 목표를 모두 달성했어요']); this.ph = 'rest'; this.t = 0; } else { d.p[this.ex] = n; this.keep(); say([koNum(n), goal - n === 3 && '세 개 남았어요']); }
     }
   }
   step(dt, now){
     const on = tracked(now); this.t += dt; const t = now / 1000, L = this.live || 0;
     if (this.ph === 'end'){
-      me.pose(on && bodyPose() || idle(t), dt); this.hold = on && this.nextWho && this.t > 4 && handsUp() ? this.hold + dt : 0;
-      const w = this.w, line = this.again ? '추가 운동까지 완료했어요' : demo ? '구경하기라서 기록은 저장하지 않아요' : w.settled ? `이번 주 외식권 ${w.total}장 확정!` : w.maybe ? `이번 주를 다 채우면 외식권 ${w.maybe}장을 더 받아요` : '오늘 기록을 저장했어요';
-      hud(`${esc(this.a.name)} 목표 달성!`, line + (this.nextWho ? `<br>두 손을 머리 위로 들면 ${esc(db.acc[this.nextWho].name)} 차례예요` : ''), this.nextWho ? this.hold / 1.5 : null, '', EXK.map(e => `${EX[e].name.split(' ').pop()} ${this.n[e]}`).join('<br>')); if (this.hold > 1.5) startTrain(this.nextWho); return;
+      me.pose(on && bodyPose() || idle(t), dt); const w = this.w, line = demo ? '구경하기라서 기록은 저장하지 않아요' : this.rest.length ? `가족 완료까지 ${this.rest.map(k => esc(db.acc[k].name)).join(', ')} 남았어요` : w.settled ? `이번 주 외식권 ${w.total}장 확정!` : w.maybe ? `이번 주를 다 채우면 외식권 +${w.maybe}장` : '오늘 운동을 모두 마쳤어요';
+      hud(this.rest.length || demo ? '오늘 운동 끝!' : '가족 모두 완료!', line, null, '', this.roster()); return;
     }
-    const e = EX[this.ex], goal = this.a.goal[this.ex], n = this.n[this.ex], rt = `${esc(this.a.name)}<br>${this.i + 1} / ${this.list.length}`;
-    if (this.ph === 'rest'){ this.p += (0 - this.p) * Math.min(1, dt * 8); me.pose(exPose(this.ex, this.p, me), dt); hud('목표 달성!', this.i + 1 < this.list.length ? `다음은 ${EX[this.list[this.i + 1]].name}` : '모두 끝났어요', null, count(n, `/ ${goal}개`), rt); if (this.t > 4) this.nextEx(); return; }
+    const e = EX[this.ex], goal = this.a.goal[this.ex], n = this.n, rt = this.roster(), nm = esc(this.a.name), lt = count(n, `/ ${goal}개<br>${this.set} / ${this.sets}세트`);
+    if (this.ph === 'rest'){ this.p += (0 - this.p) * Math.min(1, dt * 8); me.pose(exPose(this.ex, this.p, me), dt); hud('세트 완료!', this.fin[this.k] ? `${nm} 오늘 목표를 모두 달성했어요` : `${nm} ${this.set}세트를 마쳤어요`, null, lt, rt); if (this.t > 3) this.turn(); return; }
+    if (this.ph === 'swap'){   // 자리를 바꾸는 동안 시범을 보여줌
+      me.pose(exPose(this.ex, .5 - .5 * Math.cos(this.t * 2.2), me), dt, this.fresh); this.fresh = false; hud(`${nm} 차례`, `${e.name} ${this.set} / ${this.sets}세트 · 한 세트 ${goal}개`, this.t / this.wait, '', rt, this.wait > 2 ? `${Math.ceil(this.wait - this.t)}초 뒤 시작해요` : ''); if (this.t >= this.wait){ this.ph = 'ready'; this.t = 0; this.cal = 0; this.ref = 0; } return;
+    }
     const m = on ? this.measure() : null;
     if (this.ph === 'ready'){   // 시범을 보여주며 기다림
-      const d = .5 - .5 * Math.cos(this.t * 2.2); me.pose(exPose(this.ex, d, me), dt, this.t < .05); this.cal = m?.ready ? this.cal + dt : Math.max(0, this.cal - dt); if (this.t > 14 && this.cal < .1){ this.t = 1; say(e.how + '.'); }
-      hud(e.name, `${e.how}. ${e.side ? '몸 옆모습이 카메라에 보여야 해요' : '머리부터 발끝까지 보여야 해요'}`, this.cal / 1.5, '', rt, on ? '' : '카메라에 사람이 보이지 않아요'); el.low.hidden = false;
+      me.pose(exPose(this.ex, .5 - .5 * Math.cos(this.t * 2.2), me), dt); this.cal = m?.ready ? this.cal + dt : Math.max(0, this.cal - dt); if (this.t > 14 && this.cal < .1){ this.t = 1; say(e.how); }
+      hud(`${nm} · ${e.name}`, `${e.how}. ${e.side ? '몸 옆모습이 카메라에 보여야 해요' : '머리부터 발끝까지 보여야 해요'}`, this.cal / 1.5, '', rt, on ? '' : '카메라에 사람이 보이지 않아요'); el.low.hidden = false;
       if (this.cal > 1.5){ this.ph = 'go'; this.t = 0; this.p = 0; this.live = 0; this.st = 'up'; this.best = 0; say('시작!'); beep(880, .4); } return;
     }
     if (m && m.lie !== false) this.rep(m, dt, now);
     this.p += ((this.live || 0) - this.p) * (1 - Math.exp(-dt * 13)); me.pose(exPose(this.ex, this.p, me), dt);
     if (this.tip && now - this.tipAt > 2500) this.tip = '';
-    if (this.ph === 'go') hud('', this.tip || (this.st === 'down' ? '좋아요! 돌아와요' : e.cue), this.p, count(n, `/ ${goal}개`), rt, on ? '' : '카메라 안으로 들어와 주세요'); el.low.hidden = false;
+    if (this.ph === 'go') hud('', this.tip || (this.st === 'down' ? '좋아요! 돌아와요' : e.cue), this.p, lt, rt, on ? '' : '카메라 안으로 들어와 주세요'); el.low.hidden = false;
   }
 }
 
@@ -689,38 +665,42 @@ function demoBody(now){
 const SC = ['home', 'family', 'coupon', 'ready', 'load']; const show = k => SC.forEach(s => $(s).hidden = s !== k);
 let pending = null;
 function home(){
-  run = null; music(''); try { speechSynthesis.cancel(); } catch(e){} clearProps(); $('hud').hidden = $('cam').hidden = $('exit').hidden = true; video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null; screenName = 'home'; resize(); pose = null;
-  const total = WHO.reduce((n, k) => n + left(k), 0);
-  $('home').innerHTML = `<div class="top"><h1>우리집 운동장</h1><div class="who"><span>몸풀기 캐릭터</span>${WHO.map(k => `<button data-c="${k}" class="${db.set.char === k ? 'on' : ''}">${esc(db.acc[k].name)}</button>`).join('')}</div><button data-go="set">설정</button><button class="teal" data-go="coupon">외식권 ${total}장</button></div>
+  run = null; music(''); turn++; voiceNodes.forEach(n => { try { n.stop(); } catch(e){} }); voiceEnd = 0; clearProps(); $('hud').hidden = $('cam').hidden = $('exit').hidden = $('sound').hidden = true; video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null; screenName = 'home'; resize(); pose = null;
+  $('home').innerHTML = `<div class="top"><h1>우리집 운동장</h1><div class="who"><span>몸풀기 캐릭터</span>${WHO.map(k => `<button data-c="${k}" class="${db.set.char === k ? 'on' : ''}">${esc(db.acc[k].name)}</button>`).join('')}</div><button data-go="set">설정</button><button class="teal" data-go="coupon">가족 외식권 ${left()}장</button></div>
   <div class="cards"><button class="card" data-go="fire" style="background-image:url(bg_fire.jpg)"><b>소방관 출동</b><span>몸풀기 · 무릎 들기, 손 뻗기, 앉기</span></button><button class="card" data-go="farm" style="background-image:url(bg_farm.jpg)"><b>사과 농장</b><span>몸풀기 · 높이 뻗기, 옆걸음, 옆구리</span></button><button class="card" data-go="family" style="background-image:url(bg_room.jpg)"><b>가족 평일 홈트레이닝</b><span>목표를 채우고 외식권을 받아요</span></button></div>`;
   show('home'); stage('room').then(() => { if (screenName === 'home') WHO.forEach((k, i) => { const a = actors[k]; if (a){ a.dress('cas'); a.root.visible = true; a.x = undefined; } }); }).catch(fail);
 }
-const dayBtn = (k, mon) => { const w = weekOf(db.acc[k], mon); return w.s.map((s, i) => { const d = addDay(mon, i); return `<button class="day ${s} ${d === today() ? 'today' : ''}" data-day="${k}|${d}" aria-label="${DAYN[i]} ${md(d)}">${DAYN[i]}<br>${{ done: '달성', ex: '인정', pre: '-', miss: '못함', open: d === today() ? '오늘' : '' }[s]}</button>`; }).join(''); };
-function weekLine(k, mon){ const w = weekOf(db.acc[k], mon), a = `${SET.weekBase}장`; return w.settled ? `기본 ${a} + 달성 ${w.bonus}장 확정` : w.maybe ? `기본 ${a}, 다 채우면 +${w.maybe}장` : `기본 ${a}, 못한 날이 있어 추가 없음`; }
+const DAYT = { done: '달성', ex: '패스', pre: '-', miss: '못함', open: '' };
+const dayBtn = (k, mon) => DAYN.map((n, i) => { const d = addDay(mon, i), s = k === 'fam' ? famDay(d) : dayState(db.acc[k], d); return `<button class="day ${s} ${d === today() ? 'today' : ''}" data-day="${k}|${d}" aria-label="${n} ${md(d)}">${n}<br>${s === 'open' && d === today() ? '오늘' : DAYT[s]}</button>`; }).join('');
+function weekLine(mon){ const w = weekOf(mon), a = `기본 ${SET.weekBase}장`; return w.settled ? `${a} + 달성 ${w.bonus}장 확정` : w.maybe ? `${a}, 다 채우면 +${w.maybe}장` : `${a}, 못한 날이 있어 추가 없음`; }
 function family(){
-  screenName = 'family'; const mon = monday(today());
-  $('family').innerHTML = `<div class="top"><button data-go="home">뒤로</button><h1>가족 평일 홈트레이닝</h1><button class="teal" data-go="coupon">외식권 관리</button></div><div class="fam">${WHO.map(k => { const a = db.acc[k], d = a.days[today()]; const part = d && !d.done && EXK.some(e => d[e]); return `<section class="mem"><header><input value="${esc(a.name)}" data-name="${k}" maxlength="8" aria-label="이름"><span class="tick">외식권 ${left(k)}장</span></header><div class="week">${dayBtn(k, mon)}</div><div class="note">${weekLine(k, mon)}</div>${EXK.map(e => `<div class="row"><span>${EX[e].name}</span><div class="step"><button data-st="${k}|${e}|-1" aria-label="줄이기">−</button><input inputmode="numeric" data-goal="${k}|${e}" value="${a.goal[e]}" aria-label="${EX[e].name} 목표 수"><button data-st="${k}|${e}|1" aria-label="늘리기">+</button></div></div>`).join('')}<div class="fire"><select data-lv="${k}" aria-label="자세 기준">${['쉬움', '보통', '정확'].map((t, i) => `<option value="${i}" ${a.level === i ? 'selected' : ''}>자세 ${t}</option>`).join('')}</select><button class="go" data-train="${k}">${d?.done ? '한 번 더' : part ? '이어서 시작' : '운동 시작'}</button></div></section>`; }).join('')}</div><p class="note" style="margin-top:8px">'자세 정확'일수록 더 깊이 해야 1개로 셉니다. 요일을 누르면 불가피하게 못한 날로 인정하거나 취소할 수 있어요.${canSave ? '' : ' 지금은 이 브라우저에 기록을 저장할 수 없습니다. 비공개 모드를 꺼주세요.'}</p>`;
+  screenName = 'family'; const mon = monday(today()), t = today(), wd = (toDate(t).getDay() + 6) % 7 < 5, rest = waiting(t);
+  $('family').innerHTML = `<div class="top"><button data-go="home">뒤로</button><h1>가족 홈트레이닝</h1><button class="teal" data-go="coupon">가족 외식권 ${left()}장</button></div>
+  <div class="famday"><div class="week">${dayBtn('fam', mon)}</div><span class="note">${wd ? (rest.length ? `오늘 ${rest.map(k => esc(db.acc[k].name)).join(', ')} 남음` : '오늘 가족 모두 완료!') + '<br>' : ''}${weekLine(mon)}</span><select id="sets" aria-label="세트 수">${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${db.set.sets === n ? 'selected' : ''}>${n}세트</option>`).join('')}</select><button class="go" data-train="1">가족 운동 시작</button></div>
+  <div class="fam">${WHO.map(k => { const a = db.acc[k], d = a.days[t], s = dayState(a, t), n = db.set.sets, all = EXK.filter(e => a.goal[e] > 0).length * n, now = d?.s ? EXK.reduce((x, e) => x + Math.min(n, d.s[e] || 0), 0) : 0; return `<section class="mem"><header><input value="${esc(a.name)}" data-name="${k}" maxlength="8" aria-label="이름"><span class="tick">${s === 'done' ? '오늘 완료' : s === 'ex' ? '오늘 패스' : `${now} / ${all}세트`}</span></header><div class="week">${dayBtn(k, mon)}</div>${EXK.map(e => `<div class="row"><span>${EX[e].name}</span><div class="step"><button data-st="${k}|${e}|-1" aria-label="줄이기">−</button><input inputmode="numeric" data-goal="${k}|${e}" value="${a.goal[e]}" aria-label="${EX[e].name} 한 세트 개수"><button data-st="${k}|${e}|1" aria-label="늘리기">+</button></div></div>`).join('')}<div class="fire"><select data-lv="${k}" aria-label="자세 기준">${['쉬움', '보통', '정확'].map((x, i) => `<option value="${i}" ${a.level === i ? 'selected' : ''}>자세 ${x}</option>`).join('')}</select>${s === 'done' ? '<button disabled style="flex:1">오늘 완료</button>' : `<button style="flex:1" data-day="${k}|${t}">${s === 'ex' ? '패스 사유 보기' : '오늘 패스하기'}</button>`}</div></section>`; }).join('')}</div><p class="note" style="margin-top:8px">숫자는 한 세트에 할 개수입니다. 한 운동을 한 세트씩 돌아가며 ${db.set.sets}세트까지 하고 다음 운동으로 넘어갑니다. 야근이나 출장으로 못 하는 날은 사유를 적고 패스하세요. 이름 아래 요일을 누르면 다른 날도 패스할 수 있어요.${canSave ? '' : ' 지금은 이 브라우저에 기록을 저장할 수 없습니다. 비공개 모드를 꺼주세요.'}</p>`;
   show('family');
 }
 function coupon(){
-  screenName = 'coupon'; const mon = monday(today()), wk = [...new Set(WHO.flatMap(k => weeks(db.acc[k])))].sort().reverse().slice(0, 12);
-  $('coupon').innerHTML = `<div class="top"><button data-go="home">뒤로</button><h1>외식권 관리</h1><button data-go="family">홈트레이닝</button></div><div class="cols"><div><h2>현재 외식권</h2><div class="tik">${WHO.map(k => `<div>${esc(db.acc[k].name)}<strong>${left(k)}장</strong>받음 ${earned(db.acc[k])} · 사용 ${used(k)}</div>`).join('')}</div><p class="note" style="margin:10px 0">매주 기본 ${SET.weekBase}장을 받아요. 못한 날로 인정한 날만 빼고 다 달성하면 ${SET.bonusExcused}장, 월요일부터 금요일까지 모두 달성하면 ${SET.bonusPerfect}장을 더 받아요.</p><h2>주간 기록</h2><table>${wk.map(m => `<tr><td style="white-space:nowrap">${md(m)} 주</td><td>${WHO.filter(k => monday(db.acc[k].start) <= m).map(k => `<div style="display:grid;grid-template-columns:52px 1fr 40px;gap:6px;align-items:center;margin:3px 0"><span>${esc(db.acc[k].name)}</span><div class="week">${dayBtn(k, m)}</div><b>+${weekOf(db.acc[k], m).total}</b></div>`).join('')}</td></tr>`).join('')}</table></div>
-  <div><h2>외식권 사용</h2><form id="uf"><select name="who">${WHO.map(k => `<option value="${k}">${esc(db.acc[k].name)}</option>`).join('')}</select><input name="n" type="number" min="1" value="1" aria-label="장수"><input name="memo" maxlength="30" placeholder="어디서 썼나요?"><button class="go">사용</button></form><h2>사용 내역</h2>${db.use.length ? `<table><tr><th>날짜</th><th>이름</th><th>장수</th><th>내용</th><th></th></tr>${[...db.use].reverse().map(u => `<tr><td>${md(u.date)}</td><td>${esc(db.acc[u.who].name)}</td><td>${u.n}장</td><td>${esc(u.memo || '-')}</td><td><button data-undo="${u.id}">취소</button></td></tr>`).join('')}</table>` : '<p class="note">아직 사용한 외식권이 없어요.</p>'}<h2 style="margin-top:16px">기록 백업</h2><p class="note">기록은 이 스마트폰의 브라우저에만 저장됩니다. 인터넷 기록을 지우면 함께 사라지니 가끔 백업해 주세요.</p><div style="display:flex;gap:8px;margin-top:8px"><button id="bk">백업 저장</button><button id="rs">백업 불러오기</button><input type="file" id="rf" accept=".json,application/json" hidden></div></div></div>`;
+  screenName = 'coupon'; const wk = weeks().reverse().slice(0, 12);
+  $('coupon').innerHTML = `<div class="top"><button data-go="home">뒤로</button><h1>가족 외식권 관리</h1><button data-go="family">홈트레이닝</button></div><div class="cols"><div><h2>현재 가족 외식권</h2><div class="tik"><div>남은 외식권<strong>${left()}장</strong></div><div>받은 외식권<strong>${earned()}장</strong></div><div>사용한 외식권<strong>${used()}장</strong></div></div><p class="note" style="margin:10px 0">가족에게 매주 기본 ${SET.weekBase}장을 줍니다. 월요일부터 금요일까지 패스 없이 모두 달성하면 ${SET.bonusPerfect}장, 사유를 적고 패스한 날이 있지만 나머지를 모두 달성하면 ${SET.bonusExcused}장을 더 줍니다.</p><h2>주간 기록</h2><table>${wk.map(m => `<tr><td style="white-space:nowrap;vertical-align:top;padding-top:14px">${md(m)} 주<br><b>+${weekOf(m).total}장</b></td><td>${['fam', ...WHO].map(k => `<div class="wk ${k}"><span>${k === 'fam' ? '가족' : esc(db.acc[k].name)}</span><div class="week">${dayBtn(k, m)}</div></div>`).join('')}</td></tr>`).join('')}</table></div>
+  <div><h2>외식권 사용</h2><form id="uf"><input name="n" type="number" min="1" value="1" aria-label="장수"><input name="memo" maxlength="30" placeholder="어디서 썼나요?"><button class="go">사용</button></form><h2>사용 내역</h2>${db.use.length ? `<table><tr><th>날짜</th><th>장수</th><th>내용</th><th></th></tr>${[...db.use].reverse().map(u => `<tr><td>${md(u.date)}</td><td>${u.n}장</td><td>${esc(u.memo || '-')}</td><td><button data-undo="${u.id}">취소</button></td></tr>`).join('')}</table>` : '<p class="note">아직 사용한 외식권이 없어요.</p>'}<h2 style="margin-top:16px">기록 백업</h2><p class="note">기록은 이 스마트폰의 브라우저에만 저장됩니다. 인터넷 기록을 지우면 함께 사라지니 가끔 백업해 주세요.</p><div style="display:flex;gap:8px;margin-top:8px"><button id="bk">백업 저장</button><button id="rs">백업 불러오기</button><input type="file" id="rf" accept=".json,application/json" hidden></div></div></div>`;
   show('coupon');
 }
-function ask(html, btns){ const d = $('dlg'); d.innerHTML = html + `<div class="btn">${btns.map((b, i) => `<button data-i="${i}" class="${b[2] || ''}">${b[0]}</button>`).join('')}</div>`; d.onclick = e => { const i = e.target.dataset?.i; if (i === undefined) return; const v = d.querySelector('input')?.value; d.close(); btns[i][1]?.(v); }; d.showModal(); }
+function ask(html, btns){ const d = $('dlg'); d.innerHTML = html + `<div class="btn">${btns.map((b, i) => `<button data-i="${i}" class="${b[2] || ''}">${b[0]}</button>`).join('')}</div>`; d.onclick = e => { const i = e.target.dataset?.i; if (e.target.dataset?.fill){ d.querySelector('input').value = e.target.dataset.fill; return; } if (i === undefined) return; const v = d.querySelector('input')?.value; d.close(); btns[i][1]?.(v); }; d.showModal(); }
 const redraw = () => screenName === 'family' ? family() : screenName === 'coupon' ? coupon() : home();
 function editDay(k, d){
+  if (k === 'fam') return ask(`<b>우리 가족 · ${md(d)}</b><br>${WHO.map(x => `${esc(db.acc[x].name)}: ${{ done: '달성', ex: `패스${db.acc[x].ex[d] ? ` (${esc(db.acc[x].ex[d])})` : ''}`, pre: '시작 전', miss: '못함', open: '남음' }[dayState(db.acc[x], d)]}`).join('<br>')}`, [['닫기']]);
   const a = db.acc[k], s = dayState(a, d), nm = `${esc(a.name)} · ${md(d)}`;
   if (s === 'done') return ask(`<b>${nm}</b><br>목표를 달성한 날이에요. ${EXK.map(e => `${EX[e].name} ${a.days[d][e]}개`).join(', ')}`, [['닫기']]);
-  if (s === 'pre') return ask(`<b>${nm}</b><br>기록을 시작하기 전 날이에요. 이번 주는 남은 날을 모두 달성하면 외식권 ${SET.bonusExcused}장을 더 받아요.`, [['닫기']]);
-  if (s === 'ex') return ask(`<b>${nm}</b><br>못한 날로 인정했어요.${a.ex[d] ? ' 이유: ' + esc(a.ex[d]) : ''}`, [['인정 취소', () => { delete a.ex[d]; save(); redraw(); }], ['닫기']]);
-  ask(`<b>${nm}</b><br>불가피하게 못한 날로 인정할까요?<input maxlength="30" placeholder="이유 (예: 출장, 감기)">`, [['취소'], ['인정', v => { a.ex[d] = v || ''; save(); redraw(); }, 'teal']]);
+  if (s === 'pre') return ask(`<b>${nm}</b><br>기록을 시작하기 전 날이에요. 이번 주는 가족이 남은 날을 모두 달성하면 외식권 ${SET.bonusExcused}장을 더 받아요.`, [['닫기']]);
+  if (s === 'ex') return ask(`<b>${nm}</b><br>사유를 적고 패스한 날이에요.<br>사유: ${esc(a.ex[d] || '-')}`, [['패스 취소', () => { delete a.ex[d]; save(); redraw(); }], ['닫기']]);
+  const form = (warn = '') => ask(`<b>${nm} 패스하기</b><br>불가피하게 못 하는 사유를 적어주세요.<div class="quick">${['야근', '출장', '몸이 아픔', '가족 행사'].map(x => `<button data-fill="${x}">${x}</button>`).join('')}</div><input maxlength="30" placeholder="사유를 입력하세요">${warn}`, [['취소'], ['패스하기', v => { if (!v?.trim()) return setTimeout(() => form('<span style="color:var(--red)">사유를 입력해야 패스할 수 있어요.</span>'), 0); a.ex[d] = v.trim(); save(); redraw(); }, 'teal']]);
+  form();
 }
 function ready(g){
-  const song = g.train ? 'train' : g.name; buffers[song] ||= makeSong(song); buffers[song].catch(() => { delete buffers[song]; });   // 안내를 읽는 동안 음악을 미리 준비
-  pending = g; const train = g.train, n = train ? `${esc(db.acc[train].name)}의 홈트레이닝` : g.name === 'fire' ? '소방관 출동' : '사과 농장';
-  $('ready').innerHTML = `<div><h1>${n}</h1><ol><li>폰 화면을 TV에 미러링해 주세요</li><li>폰을 TV 옆에 가로로 세우고 뒷면이 나를 보게 해주세요</li><li>${train ? '누웠을 때도 온몸이 나오게 2.5~3m 떨어져 주세요' : '머리부터 발끝까지 나오게 2~3m 떨어져 주세요'}</li><li>${train ? '눕는 운동은 TV와 나란히, 옆모습이 보이게 해주세요' : '밝은 곳에서, 주변 물건을 치우고 해주세요'}</li></ol></div><div class="side"><button class="go" data-start="cam">카메라 켜고 시작</button><button data-start="demo">카메라 없이 구경하기</button><button data-go="${train ? 'family' : 'home'}">뒤로</button><div id="msg" role="status"></div></div>`;
+  getClip('voice.mp3').catch(() => {}); getClip(`music_${g.train ? 'train' : g.name}.mp3`).catch(() => {});
+  pending = g; const train = g.train, n = train ? '가족 홈트레이닝' : g.name === 'fire' ? '소방관 출동' : '사과 농장';
+  $('ready').innerHTML = `<div><h1>${n}</h1><ol><li>폰 화면을 TV에 미러링해 주세요</li><li>폰을 TV 옆에 가로로 세우고 뒷면이 나를 보게 해주세요</li><li>${train ? '누웠을 때도 온몸이 나오게 2.5~3m 떨어져 주세요' : '머리부터 발끝까지 나오게 2~3m 떨어져 주세요'}</li><li>${train ? '눕는 운동은 TV와 나란히, 옆모습이 보이게, 기다리는 가족은 화면 밖에 있어 주세요' : '밝은 곳에서, 주변 물건을 치우고 해주세요'}</li></ol>${train ? `<div class="chips"><span>지금 할 사람</span>${WHO.map(k => `<button data-join="${k}" class="${g.train.includes(k) ? 'on' : ''}">${esc(db.acc[k].name)}</button>`).join('')}</div>` : ''}</div><div class="side"><button class="go" data-start="cam">카메라 켜고 시작</button><button class="teal" data-sound="1">소리 확인</button><button data-start="demo">카메라 없이 구경하기</button><button data-go="${train ? 'family' : 'home'}">뒤로</button><div id="msg" role="status"></div></div>`;
   show('ready');
 }
 const ERR = { NoHttps: '카메라는 https 주소에서만 켜집니다. GitHub Pages 주소로 접속해 주세요.', NotAllowedError: '카메라가 차단되어 있습니다. 브라우저 설정에서 이 사이트의 카메라를 허용해 주세요.', NotFoundError: '카메라를 찾지 못했습니다.', NotReadableError: '다른 앱이 카메라를 쓰고 있습니다. 그 앱을 닫고 다시 눌러 주세요.' };
@@ -730,24 +710,27 @@ async function start(useCam){
   try { await document.documentElement.requestFullscreen?.(); await screen.orientation?.lock?.('landscape'); } catch(e){}
   demo = !useCam; pose = null; filt = null;
   try {
-    if (useCam){ msg('카메라를 켜는 중입니다'); $('cam').hidden = false; await openCamera(); if (!detector){ msg('동작 인식을 준비하는 중입니다. 처음에는 조금 걸립니다'); detector = await makeDetector('full'); } }
-    msg('화면을 준비하는 중입니다'); if (g.train) await startTrain(g.train); else await startGame(g.name); awake();
-  } catch(e){ console.error(e); $('cam').hidden = true; video.srcObject?.getTracks().forEach(t => t.stop()); msg(ERR[e?.name] || (/\.(glb|jpg)$/.test(e?.message) ? `${e.message} 파일을 찾지 못했습니다. index.html과 같은 폴더에 올려주세요.` : '동작 인식을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.')); }
+    if (useCam){ msg('카메라를 켜는 중입니다'); $('cam').hidden = false; await openCamera(); audioOn(); if (!detector){ msg('동작 인식을 준비하는 중입니다. 처음에는 조금 걸립니다'); detector = await makeDetector('full'); } }
+    msg('화면을 준비하는 중입니다'); music(''); if (g.train) await startTrain(g.train); else await startGame(g.name); audioOn(); setTimeout(soundNote, 1500); awake();
+  } catch(e){ console.error(e); $('cam').hidden = true; video.srcObject?.getTracks().forEach(t => t.stop()); msg(ERR[e?.name] || (/\.(glb|jpg|mp3)$/.test(e?.message) ? `${e.message} 파일을 찾지 못했습니다. index.html과 같은 폴더에 올려주세요.` : '동작 인식을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.')); }
   bs.forEach(b => b.disabled = false);
 }
 async function enter(k, dress, bg){ const a = await actor(k); await stage(bg); clearProps(); for (const n in actors) actors[n].root.visible = false; a.dress(dress); a.root.visible = true; a.x = undefined; me = a; SC.forEach(s => $(s).hidden = true); $('hud').hidden = $('exit').hidden = false; $('cam').hidden = demo; screenName = 'play'; zoomIn = 1; resize(); hud(); }
 async function startGame(n){ await enter(db.set.char, n === 'fire' ? 'fire' : 'cas', n); run = n === 'fire' ? new FireGame() : new FarmGame(); music(run.song); say('카메라 앞에 서주세요'); }
-async function startTrain(k){ run = null; await enter(k, 'cas', 'room'); run = new Train(k); music('train'); }
-function setting(){ const d = db.set; ask(`<b>설정</b>`, [[`배경음악 ${d.music ? '끄기' : '켜기'}`, () => { d.music = !d.music; save(); setting(); }], [`음성 안내 ${d.voice ? '끄기' : '켜기'}`, () => { d.voice = !d.voice; save(); setting(); }], [facing === 'user' ? '뒷면 카메라 쓰기' : '앞면 카메라 쓰기', () => { facing = facing === 'user' ? 'environment' : 'user'; setting(); }], ['닫기', null, 'teal']]); }
+async function startTrain(ks){ run = null; await Promise.all(ks.map(actor)); await enter(ks[0], 'cas', 'room'); run = new Train(ks); music('train'); }
+function setting(){ const d = db.set; ask(`<b>설정</b>`, [[`배경음악 ${d.music ? '끄기' : '켜기'}`, () => { d.music = !d.music; save(); level(); setting(); }], [`음성 안내 ${d.voice ? '끄기' : '켜기'}`, () => { d.voice = !d.voice; save(); setting(); }], [facing === 'user' ? '뒷면 카메라 쓰기' : '앞면 카메라 쓰기', () => { facing = facing === 'user' ? 'environment' : 'user'; setting(); }], ['닫기', null, 'teal']]); }
+document.addEventListener('pointerup', audioOn); document.addEventListener('touchend', audioOn);
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.c){ db.set.char = d.c; save(); home(); }
   else if (d.go) ({ home, family, coupon, set: setting, fire: () => ready({ name: 'fire' }), farm: () => ready({ name: 'farm' }) })[d.go]();
   else if (d.day) editDay(...d.day.split('|'));
   else if (d.st){ const [k, x, v] = d.st.split('|'); db.acc[k].goal[x] = clamp(db.acc[k].goal[x] + +v, 0, 99); save(); document.querySelector(`[data-goal="${k}|${x}"]`).value = db.acc[k].goal[x]; }
-  else if (d.train){ if (!EXK.some(x => db.acc[d.train].goal[x] > 0)) ask('목표 수를 1개 이상 입력해 주세요.', [['확인']]); else ready({ train: d.train }); }
+  else if (d.train){ const ok = WHO.filter(k => EXK.some(x => db.acc[k].goal[x] > 0)), w = waiting(today()).filter(k => ok.includes(k)); if (!ok.length) ask('한 세트 개수를 1개 이상 입력해 주세요.', [['확인']]); else ready({ train: w.length ? w : ok }); }
+  else if (d.join){ const w = pending.train, k = d.join, has = w.includes(k); if (has && w.length === 1) return; if (!has && !EXK.some(x => db.acc[k].goal[x] > 0)) return ask('이 가족의 한 세트 개수를 먼저 입력해 주세요.', [['확인']]); pending.train = WHO.filter(x => x === k ? !has : w.includes(x)); b.classList.toggle('on', !has); }
+  else if (d.sound) soundTest();
   else if (d.start) start(d.start === 'cam');
-  else if (d.undo){ const u = db.use.find(u => u.id === d.undo); ask(`${md(u.date)} ${esc(db.acc[u.who].name)} ${u.n}장 사용을 취소하고 외식권을 되돌릴까요?`, [['아니요'], ['되돌리기', () => { db.use = db.use.filter(x => x !== u); save(); coupon(); }, 'teal']]); }
+  else if (d.undo){ const u = db.use.find(u => u.id === d.undo); ask(`${md(u.date)} ${u.n}장 사용을 취소하고 외식권을 되돌릴까요?`, [['아니요'], ['되돌리기', () => { db.use = db.use.filter(x => x !== u); save(); coupon(); }, 'teal']]); }
   else if (b.id === 'exit'){ const t = run instanceof Train; home(); if (t) family(); }
   else if (b.id === 'bk'){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db)], { type: 'application/json' })); a.download = `family-gym-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
   else if (b.id === 'rs') $('rf').click();
@@ -756,12 +739,14 @@ document.addEventListener('change', async e => {
   const t = e.target, d = t.dataset;
   if (d.name){ db.acc[d.name].name = t.value.trim() || { dad: '아빠', mom: '엄마', girl: '딸' }[d.name]; t.value = db.acc[d.name].name; save(); }
   else if (d.goal){ const [k, x] = d.goal.split('|'); db.acc[k].goal[x] = clamp(parseInt(t.value) || 0, 0, 99); t.value = db.acc[k].goal[x]; save(); }
+  else if (t.id === 'sets'){ db.set.sets = +t.value; save(); family(); }
   else if (d.lv){ db.acc[d.lv].level = +t.value; save(); }
   else if (t.id === 'rf' && t.files[0]){ try { const s = JSON.parse(await t.files[0].text()); if (!WHO.every(k => s.acc?.[k]?.goal && s.acc[k].days && s.acc[k].ex && s.acc[k].start) || !Array.isArray(s.use)) throw 0; ask('지금 기록을 백업 내용으로 바꿀까요?', [['아니요'], ['바꾸기', () => { db = { ...blank(), ...s }; save(); coupon(); }, 'teal']]); } catch(_){ ask('이 게임의 백업 파일이 아니에요.', [['확인']]); } t.value = ''; }
 });
-document.addEventListener('submit', e => { if (e.target.id !== 'uf') return; e.preventDefault(); const f = new FormData(e.target), k = f.get('who'), n = Math.max(1, parseInt(f.get('n')) || 1); if (n > left(k)) return ask(`${esc(db.acc[k].name)}의 외식권은 ${left(k)}장이에요.`, [['확인']]); db.use.push({ id: Date.now().toString(36), who: k, n, memo: f.get('memo').trim(), date: today() }); save(); coupon(); });
+document.addEventListener('submit', e => { if (e.target.id !== 'uf') return; e.preventDefault(); const f = new FormData(e.target), n = Math.max(1, parseInt(f.get('n')) || 1); if (n > left()) return ask(`남은 가족 외식권은 ${left()}장이에요.`, [['확인']]); db.use.push({ id: Date.now().toString(36), n, memo: f.get('memo').trim(), date: today() }); save(); coupon(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ ac?.resume?.(); if (run){ awake(); if (!demo) video.play().catch(() => {}); } } else ac?.suspend?.(); });
-function fail(e){ console.error(e); show('load'); $('load').textContent = /\.(glb|jpg)$/.test(e?.message) ? `${e.message} 파일을 찾지 못했습니다. index.html과 같은 폴더에 올려주세요.` : '화면을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.'; }
+window.addEventListener('focus', () => { if (ac && ac.state !== 'running') ac.resume().catch(() => {}); });
+function fail(e){ console.error(e); show('load'); $('load').textContent = /\.(glb|jpg|mp3)$/.test(e?.message) ? `${e.message} 파일을 찾지 못했습니다. index.html과 같은 폴더에 올려주세요.` : '화면을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.'; }
 
 /* ===== 반복 ===== */
 let last = 0, slow = 0;
@@ -774,7 +759,7 @@ function frame(now){
   else return;
   drawFx(dt, now / 1000); renderer.render(scene, camera);
 }
-let paused = 0; (async () => { try { let n = 0; await stage('room'); await Promise.all(WHO.map(k => actor(k).then(() => { $('load').textContent = `가족을 불러오는 중입니다 ${++n} / 3`; }))); home(); } catch(e){ fail(e); } requestAnimationFrame(frame); })();
+(async () => { try { let n = 0; await stage('room'); await Promise.all(WHO.map(k => actor(k).then(() => { $('load').textContent = `가족을 불러오는 중입니다 ${++n} / 3`; }))); home(); } catch(e){ fail(e); } requestAnimationFrame(frame); })();
 </script>
 </body>
 </html>
