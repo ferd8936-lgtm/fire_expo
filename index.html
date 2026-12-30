@@ -30,41 +30,49 @@ button:disabled{opacity:.45}
 .card>*{position:relative}
 .card b{font-size:min(6vh,25px);line-height:1.25}
 .card span{font-size:min(3.9vh,15px);line-height:1.4;opacity:.95}
+#ver{position:absolute;left:calc(18px + env(safe-area-inset-left));top:52px;font-size:12px;opacity:.7}
 .who{display:flex;gap:6px;align-items:center;font-size:14px}
 .who button{background:rgba(255,255,255,.2);color:#fff;padding:6px 12px}
 .who button.on{background:var(--gold);color:var(--ink);font-weight:700}
-/* 가족, 외식권 화면 */
-.sheet{background:var(--paper);color:var(--ink);overflow:auto;-webkit-overflow-scrolling:touch}
-.sheet .top{margin-bottom:8px}.sheet .top h1{font-size:22px;text-shadow:none}
-.fam{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.mem{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px 10px;display:flex;flex-direction:column;gap:5px}
-.fire{display:flex;gap:6px}.fire .go{flex:1;padding:6px}.fire select{border-radius:8px;border:1px solid var(--line);background:#fff;padding:0 4px;font-size:14px}
-.mem header{display:flex;align-items:center;gap:6px}
-.mem header input{width:100%;min-width:0;border:0;border-bottom:1px dashed var(--line);background:none;font-size:18px;font-weight:700;padding:2px 0;user-select:text;-webkit-user-select:text}
-.tick{white-space:nowrap;font-size:14px;color:var(--teal);font-weight:700}
-.week{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.day{min-height:40px;padding:2px 0;border-radius:8px;font-size:12px;line-height:1.3;background:#ece7db;color:var(--gray)}
-.day.done{background:var(--green);color:#fff}.day.ex{background:#f7dfa0;color:#6b4b00}.day.miss{background:#f3c9c0;color:#8c2413}.day.today{box-shadow:inset 0 0 0 2px var(--teal)}
-.row{display:flex;align-items:center;gap:6px;font-size:14px}.row>span{flex:1}
-.step{display:flex;align-items:center;gap:2px}.step button{width:40px;padding:0;font-size:20px;line-height:1}.step input{width:44px;height:36px;text-align:center;border:1px solid var(--line);border-radius:8px;font-size:16px;font-weight:700;background:#fff}
-.note{font-size:13px;line-height:1.55;color:var(--gray)}
-.famday{display:grid;grid-template-columns:minmax(200px,270px) 1fr auto auto;gap:12px;align-items:center;background:#fff;border:2px solid var(--teal);border-radius:14px;padding:6px 12px;margin-bottom:8px}.famday .note{line-height:1.4}.famday select{height:40px;border-radius:8px;border:1px solid var(--line);background:#fff;padding:0 6px}
-.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chips{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:min(4.4vh,17px)}.chips button{background:rgba(255,255,255,.18);color:#fff}.chips button.on{background:var(--gold);color:var(--ink);font-weight:700}
-.wk{display:grid;grid-template-columns:52px 1fr;gap:6px;align-items:center;margin:3px 0}.wk.fam{font-weight:700}
-.cols{display:grid;grid-template-columns:1.05fr 1fr;gap:14px}
-h2{font-size:16px;margin:4px 0 8px}
-.tik{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tik div{background:var(--teal);color:#fff;border-radius:12px;padding:10px;font-size:14px;line-height:1.4;border-left:5px dotted var(--paper)}
-.tik strong{display:block;font-size:26px}
-table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{color:var(--gray);font-weight:400}
-td button{min-height:34px;padding:2px 10px;font-size:13px}
-form{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}form input,form select{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:#fff;font-size:15px}form input[name=memo]{flex:1;min-width:110px;user-select:text;-webkit-user-select:text}form input[name=n]{width:56px}
-dialog{margin:auto;border:0;border-radius:14px;padding:18px;width:min(430px,86vw);background:#fff;color:var(--ink);font-size:16px;line-height:1.5}dialog::backdrop{background:rgba(0,0,0,.55)}dialog input{width:100%;height:42px;border:1px solid var(--line);border-radius:8px;padding:0 10px;margin:10px 0;user-select:text;-webkit-user-select:text}dialog .btn{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+/* 가족, 횟수, 외식권, 설정 화면 */
+.sheet{background:var(--paper);color:var(--ink);overflow:auto;-webkit-overflow-scrolling:touch;font-size:17px;display:flex;flex-direction:column;gap:10px}
+.sheet .top{flex:none}.sheet .top h1{font-size:25px;text-shadow:none}.sheet button{min-height:46px;font-size:17px}
+.note{font-size:15px;line-height:1.5;color:#56606b}
+.fam{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1}
+.mem{background:#fff;border-radius:18px;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;align-content:center;border:3px solid transparent;box-shadow:0 1px 4px rgba(20,32,43,.12)}
+.mem.done{border-color:var(--green)}.mem.ex{border-color:var(--gold)}
+.mem img{width:min(23vh,96px);height:min(23vh,96px);border-radius:50%;object-fit:cover;grid-row:span 2}
+.mem b{font-size:23px;line-height:1.1}.mem .st{font-size:18px;font-weight:700;color:var(--teal)}.mem.done .st{color:var(--green)}.mem.ex .st{color:#8a5a00}
+.mem .bar{grid-column:1/-1;height:12px;border-radius:6px;background:#ece7db;overflow:hidden;margin-top:4px}.mem .bar i{display:block;height:100%;background:var(--teal)}.mem.done .bar i{background:var(--green)}
+.mem button{grid-column:1/-1;margin-top:4px}
+.foot{flex:none;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 1px 4px rgba(20,32,43,.12)}
+.foot .go,.big{font-size:23px!important;min-height:62px!important;padding:8px 28px!important;border-radius:14px}
+.week{display:flex;gap:6px}
+.sheet .day{width:50px;min-height:54px;padding:0;border-radius:12px;font-size:17px;line-height:1.2;font-weight:700;background:#ece7db;color:#56606b}.sheet .day small{display:block;font-size:13px;font-weight:400}
+.sheet .day.done{background:var(--green);color:#fff}.sheet .day.ex{background:#f7dfa0;color:#6b4b00}.sheet .day.miss{background:#f3c9c0;color:#8c2413}.sheet .day.today{box-shadow:0 0 0 3px var(--teal)}
+/* 횟수 정하기 */
+.goal{display:grid;grid-template-columns:1.25fr repeat(3,1fr);gap:5px 10px;align-items:center}
+.goal .h{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;font-weight:700}.goal .h img{width:34px;height:34px;border-radius:50%}
+.goal .x{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;line-height:1.25}.goal .x img{width:68px;height:48px;border-radius:10px;object-fit:cover}
+.step{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:3px;box-shadow:0 1px 3px rgba(20,32,43,.12)}.step button{width:50px;min-height:44px!important;padding:0;font-size:28px;line-height:1}.step input{width:52px;border:0;background:none;text-align:center;font-size:27px;font-weight:700;padding:0}
+.seg{display:flex;background:#e7e1d3;border-radius:12px;padding:3px;gap:3px}.seg button{flex:1;background:none;min-height:42px;padding:4px 10px;white-space:nowrap}.seg button.on{background:var(--teal);color:#fff;font-weight:700}
+.line{display:flex;align-items:center;gap:14px;font-size:19px;font-weight:700}
+/* 외식권 */
+.cols{display:grid;grid-template-columns:minmax(230px,.8fr) 1.4fr;gap:16px;flex:1;align-items:start}
+.ticket{background:var(--teal);color:#fff;border-radius:18px;padding:16px;text-align:center;border-left:9px dotted var(--paper);border-right:9px dotted var(--paper);font-size:19px;line-height:1.3}.ticket strong{display:block;font-size:62px;line-height:1.15}.ticket button{width:100%;margin-top:10px;background:var(--gold);color:var(--ink);font-weight:700;font-size:21px}
+.box{background:#fff;border-radius:18px;padding:14px;box-shadow:0 1px 4px rgba(20,32,43,.12);display:flex;flex-direction:column;gap:12px}
+.rule{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:17px;line-height:1.35}.rule b{color:var(--red);white-space:nowrap;font-size:19px;text-align:right}
+.li{display:flex;align-items:center;gap:12px;font-size:17px;border-bottom:1px solid var(--line);padding:7px 0;flex-wrap:wrap}.li:last-child{border:0}.li span{flex:1}
+.sw{display:grid;grid-template-columns:1fr 260px;align-items:center;gap:12px;font-size:20px;font-weight:700}.sw small{display:block;font-size:15px;font-weight:400;color:#56606b}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.quick button{min-height:48px;font-size:18px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.steps div{background:rgba(255,255,255,.12);border-radius:16px;padding:12px;text-align:center;font-size:min(5vh,18px);line-height:1.4}.steps svg{width:min(23vh,92px);height:min(17vh,66px);display:block;margin:0 auto 6px}
+.chips{display:flex;gap:10px;align-items:center;font-size:19px}.chips button{background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;gap:8px;padding:4px 14px 4px 5px;font-size:19px}.chips img{width:40px;height:40px;border-radius:50%;opacity:.5}.chips button.on{background:var(--gold);color:var(--ink);font-weight:700}.chips .on img{opacity:1}
+dialog{margin:auto;border:0;border-radius:14px;padding:18px;width:min(560px,90vw);max-height:94vh;overflow:auto;background:#fff;color:var(--ink);font-size:19px;line-height:1.5}dialog button{min-height:50px;font-size:18px}dialog::backdrop{background:rgba(0,0,0,.55)}dialog input{width:100%;height:50px;font-size:18px;border:1px solid var(--line);border-radius:8px;padding:0 10px;margin:10px 0;user-select:text;-webkit-user-select:text}dialog .btn{position:sticky;bottom:-18px;background:#fff;padding:8px 0;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
 /* 준비, 안내 */
-#ready{background:rgba(8,16,22,.72);display:flex;align-items:center;justify-content:center;gap:5vw}
+#ready{background:rgba(8,16,22,.8);display:flex;flex-direction:column;justify-content:space-between;gap:10px}#ready .top h1{margin:0}#ready .bot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}#ready .bot>div{display:flex;gap:10px;align-items:center}
 #ready h1{font-size:min(8vh,32px);color:var(--gold);margin-bottom:8px}#ready ol{padding-left:1.3em;font-size:min(4.7vh,19px);line-height:1.75}
 #ready .side{display:flex;flex-direction:column;gap:8px;min-width:210px}#ready .go{font-size:24px;padding:16px}
-#msg{color:#ffc3b5;font-size:15px;line-height:1.5;max-width:240px}
+#msg{color:#ffc3b5;font-size:17px;line-height:1.4;min-height:24px;text-align:center}
 /* 게임 화면 */
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.75),0 0 2px #000}
 #hud::before{content:"";position:absolute;left:0;right:0;top:0;height:34vh;background:linear-gradient(180deg,rgba(5,12,18,.62),rgba(5,12,18,0))}
@@ -96,6 +104,8 @@ dialog{margin:auto;border:0;border-radius:14px;padding:18px;width:min(430px,86vw
 <div id="home" class="safe" hidden></div>
 <div id="family" class="safe sheet" hidden></div>
 <div id="coupon" class="safe sheet" hidden></div>
+<div id="goals" class="safe sheet" hidden></div>
+<div id="setup" class="safe sheet" hidden></div>
 <div id="ready" class="safe" hidden></div>
 <div id="load" class="safe">불러오는 중입니다</div>
 <div id="rotate" class="safe">스마트폰을 가로로 돌려주세요<br>화면이 안 돌아가면 자동 회전을 켜주세요</div>
@@ -128,6 +138,16 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const LIB = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
 const MODEL = k => `https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${k}/float16/1/pose_landmarker_${k}.task`;
 const $ = id => document.getElementById(id);
+/* 캐릭터, 배경, 소리가 모두 들어 있는 파일 */
+const VER = 4, PACK = 'game4.dat', files_ = {}, urls = {};
+async function loadPack(tick){
+  const r = await fetch(PACK).catch(() => null); if (!r || !r.ok) throw new Error(PACK);
+  const total = +r.headers.get('content-length') || 12749143, rd = r.body.getReader(), parts = []; let got = 0;
+  for (;;){ const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; tick(Math.min(99, Math.round(got / total * 100))); }
+  const raw = await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(raw).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, n)));
+  let o = 4 + n; for (const [name, len] of head){ files_[name] = raw.slice(o, o + len); o += len; }
+}
+const url = f => urls[f] ||= URL.createObjectURL(new Blob([files_[f]], { type: /jpg$/.test(f) ? 'image/jpeg' : 'application/octet-stream' }));
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a, b, t) => a + (b - a) * t;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -185,7 +205,7 @@ const waiting = d => WHO.filter(k => !['done', 'ex'].includes(dayState(db.acc[k]
 const VOICE = {"하나": [0.0, 0.291], "둘": [0.411, 0.397], "셋": [0.928, 0.319], "넷": [1.366, 0.294], "다섯": [1.781, 0.39], "여섯": [2.29, 0.405], "일곱": [2.815, 0.468], "여덟": [3.403, 0.506], "아홉": [4.029, 0.483], "열": [129.669, 0.525], "열하나": [5.184, 0.556], "열둘": [5.86, 0.522], "열셋": [6.502, 0.511], "열넷": [7.133, 0.544], "열다섯": [7.797, 0.537], "열여섯": [8.454, 0.589], "열일곱": [9.164, 0.609], "열여덟": [9.893, 0.733], "열아홉": [10.747, 0.436], "스물": [11.302, 0.569], "스물하나": [11.991, 0.605], "스물둘": [12.716, 0.608], "스물셋": [13.444, 0.646], "스물넷": [14.21, 0.432], "스물다섯": [14.763, 0.703], "스물여섯": [15.586, 0.641], "스물일곱": [16.347, 0.71], "스물여덟": [17.177, 0.765], "스물아홉": [18.062, 0.683], "서른": [18.865, 0.485], "서른하나": [19.47, 0.642], "서른둘": [20.232, 0.682], "서른셋": [21.034, 0.572], "서른넷": [21.726, 0.511], "서른다섯": [22.357, 0.679], "서른여섯": [23.155, 0.65], "서른일곱": [23.926, 0.621], "서른여덟": [24.667, 0.716], "서른아홉": [25.503, 0.535], "마흔": [26.158, 0.581], "마흔하나": [26.859, 0.698], "마흔둘": [27.677, 0.618], "마흔셋": [28.415, 0.621], "마흔넷": [29.156, 0.64], "마흔다섯": [29.916, 0.658], "마흔여섯": [30.694, 0.584], "마흔일곱": [31.398, 0.65], "마흔여덟": [32.168, 0.714], "마흔아홉": [33.002, 0.6], "쉰": [33.722, 0.362], "쉰하나": [34.204, 0.628], "쉰둘": [34.952, 0.559], "쉰셋": [35.631, 0.536], "쉰넷": [36.288, 0.549], "쉰다섯": [36.956, 0.627], "쉰여섯": [37.703, 0.675], "쉰일곱": [38.497, 0.412], "쉰여덟": [39.029, 0.661], "쉰아홉": [39.811, 0.532], "예순": [40.463, 0.544], "예순하나": [41.127, 0.623], "예순둘": [41.871, 0.717], "예순셋": [42.708, 0.664], "예순넷": [43.492, 0.614], "예순다섯": [44.227, 0.694], "예순여섯": [45.04, 0.663], "예순일곱": [45.824, 0.68], "예순여덟": [46.623, 0.782], "예순아홉": [47.525, 0.682], "일흔": [48.327, 0.499], "일흔하나": [48.946, 0.677], "일흔둘": [49.743, 0.705], "일흔셋": [50.568, 0.531], "일흔넷": [51.22, 0.501], "일흔다섯": [51.84, 0.581], "일흔여섯": [52.541, 0.616], "일흔일곱": [53.277, 0.548], "일흔여덟": [53.945, 0.741], "일흔아홉": [54.805, 0.571], "여든": [55.497, 0.519], "여든하나": [56.136, 0.603], "여든둘": [56.859, 0.478], "여든셋": [57.457, 0.611], "여든넷": [58.188, 0.496], "여든다섯": [58.804, 0.75], "여든여섯": [59.674, 0.735], "여든일곱": [60.53, 0.611], "여든여덟": [61.261, 0.725], "여든아홉": [62.106, 0.598], "아흔": [62.825, 0.524], "아흔하나": [63.468, 0.654], "아흔둘": [64.243, 0.644], "아흔셋": [65.007, 0.579], "아흔넷": [65.706, 0.465], "아흔다섯": [66.291, 0.662], "아흔여섯": [67.074, 0.568], "아흔일곱": [67.761, 0.685], "아흔여덟": [68.566, 0.739], "아흔아홉": [69.425, 0.624], "아빠": [70.169, 0.481], "엄마": [70.77, 0.46], "딸": [71.35, 0.409], "운동을 시작할게요": [71.879, 1.222], "앉았다 일어나기": [73.222, 0.988], "누워서 다리 들기": [74.33, 1.062], "무릎 팔굽혀펴기": [75.512, 1.258], "카메라를 보고 서요": [76.89, 1.065], "TV와 나란히, 등을 대고 누워요": [78.075, 1.85], "TV와 나란히 엎드려 무릎을 바닥에 대요": [80.045, 2.58], "시작!": [82.745, 0.484], "목표 달성!": [83.349, 0.774], "세 개 남았어요": [84.243, 0.935], "오늘 목표를 모두 달성했어요": [85.297, 1.587], "운동 끝! 수고했어요": [87.005, 1.444], "가족 모두 오늘 운동을 완료했어요": [88.569, 1.973], "이번 주 가족 외식권을 받았어요! 축하해요!": [90.662, 3.053], "아직 운동할 가족이 남았어요": [93.835, 1.778], "조금 더 깊이 앉아요": [95.733, 1.146], "무릎을 쭉 펴요": [96.999, 0.999], "다리를 직각까지 더 들어요": [98.118, 1.504], "허리와 엉덩이를 곧게 펴요": [99.742, 1.628], "조금 더 내려가요": [101.49, 0.929], "출동!": [102.539, 0.521], "제자리에서 무릎을 번갈아 높이 들어요": [103.181, 2.324], "불을 꺼요!": [105.625, 0.779], "불꽃 쪽으로 손을 쭉 뻗어요": [106.524, 1.879], "연기다!": [108.523, 0.511], "연기가 내려오면 무릎을 굽혀 몸을 낮춰요": [109.154, 2.617], "몸을 낮춰요!": [111.891, 0.875], "사과를 따요!": [112.885, 0.843], "머리 위 사과로 손을 높이 뻗어요": [113.848, 1.928], "떨어지는 사과를 받아요!": [115.897, 1.218], "옆으로 걸어가 손으로 받아요": [117.234, 1.647], "옆구리를 늘여요!": [130.313, 1.012], "두 손을 머리 위로 들고 옆으로 기울여요": [120.106, 2.251], "오른쪽으로!": [122.478, 0.799], "왼쪽으로!": [123.396, 0.695], "임무 완료! 정말 잘했어요!": [124.211, 2.081], "준비": [126.412, 0.536], "카메라 앞에 서주세요": [127.069, 1.289], "소리가 잘 들리나요?": [128.478, 1.071], "차례예요": [131.445, 0.674], "다음 차례예요": [132.239, 0.841], "첫 번째 세트": [133.2, 0.925], "두 번째 세트": [134.245, 0.883], "세 번째 세트": [135.248, 1.013], "네 번째 세트": [136.38, 0.84], "다섯 번째 세트": [137.34, 0.979], "마지막 세트예요": [138.439, 1.08], "세트 완료!": [139.639, 0.708], "다음 운동으로 넘어가요": [140.467, 1.351], "자리를 바꿔 주세요": [141.938, 1.205], "잠깐 쉬었다가 다시 해요": [143.264, 1.373], "가족 운동을 시작할게요": [144.757, 1.444], "모두 수고했어요": [146.32, 0.943], "오늘은 패스했어요": [147.383, 1.157]}, LOOP = {"fire": 13.91304347826087, "farm": 17.142857142857142, "train": 15};
 let ac, master, musicGain, voiceGain, musicNode = null, musicName = '', voiceEnd = 0, voiceNodes = [], keepAlive;
 const clips = {};
-const getClip = f => clips[f] ||= fetch(f + '?v=3').then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const c = ac || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100); const p = c.decodeAudioData(b, ok, no); p?.catch?.(no); })).catch(e => { delete clips[f]; throw e; });
+const getClip = f => clips[f] ||= Promise.resolve().then(() => files_[f].slice(0)).then(b => new Promise((ok, no) => { const c = ac || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100); const p = c.decodeAudioData(b, ok, no); p?.catch?.(no); })).catch(e => { delete clips[f]; throw e; });
 function silentWav(){ const n = 8000, b = new DataView(new ArrayBuffer(44 + n)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); b.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); w(36, 'data'); b.setUint32(40, n, true); for (let i = 0; i < n; i++) b.setUint8(44 + i, 128); return URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' })); }
 function audioOn(){   // 화면을 누를 때마다 호출해서 소리가 막혀 있으면 다시 켬
   try {
@@ -249,7 +269,7 @@ async function soundTest(){
 =================================================================== */
 const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion();
 const renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' });
-renderer.toneMapping = T.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.toneMapping = T.NeutralToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
 const scene = new T.Scene(), camera = new T.PerspectiveCamera(32, 2, .1, 60);
 camera.position.set(0, 1.25, 5.2); camera.lookAt(0, .98, 0); scene.add(camera);
 const backdrop = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ toneMapped: false, depthWrite: false })); backdrop.position.z = -30; backdrop.renderOrder = -10; camera.add(backdrop);
@@ -266,13 +286,13 @@ function resize(){
 addEventListener('resize', resize); resize();
 const texLoad = new T.TextureLoader(), pm = new T.PMREMGenerator(renderer), stageCache = {};
 const LOOK = {
-  room: { sun: [0xffe9cf, 2.3, -2.6, 3.6, 2.2], rim: [0xcfe4ff, 1.3, -3, 2.4, -3], env: 1.0, shadow: .42, fill: [0xfff4e6, .75], sky: .55 },
-  fire: { sun: [0xffc890, 1.9, 2.2, 3.4, 3], rim: [0xff6a22, 3.4, .5, 2.6, -4], env: 1.6, shadow: .6, fill: [0xffd9b0, 1.5], sky: .9 },
-  farm: { sun: [0xffe3b0, 2.8, -3, 3, 1.6], rim: [0xfff0c8, 1.8, -2.5, 3, -3], env: 1.0, shadow: .5, fill: [0xfff2dc, .8], sky: .55 }
+  room: { sun: [0xfff1e0, 1.7, -2.6, 3.6, 2.2], rim: [0xcfe4ff, 1.3, -3, 2.4, -3], env: .9, shadow: .42, fill: [0xffffff, .95], sky: .85 },
+  fire: { sun: [0xffd0a0, 1.6, 2.2, 3.4, 3], rim: [0xff6a22, 3.4, .5, 2.6, -4], env: 1.3, shadow: .6, fill: [0xffe2c4, 1.2], sky: .8 },
+  farm: { sun: [0xfff0d0, 2.0, -3, 3, 1.6], rim: [0xfff0c8, 1.8, -2.5, 3, -3], env: 1.0, shadow: .5, fill: [0xffffff, .8], sky: .7 }
 };
 async function stage(name){
   const s = stageCache[name] ||= await (async () => {
-    const bg = await texLoad.loadAsync(`bg_${name}.jpg`).catch(() => { throw new Error(`bg_${name}.jpg`); }); bg.colorSpace = T.SRGBColorSpace;
+    const bg = await texLoad.loadAsync(url(`bg_${name}.jpg`)); bg.colorSpace = T.SRGBColorSpace;
     let env = null; try { const e = await texLoad.loadAsync(ENV[name]); e.colorSpace = T.SRGBColorSpace; e.mapping = T.EquirectangularReflectionMapping; env = pm.fromEquirectangular(e).texture; } catch(e){}
     return { bg, env };
   })();
@@ -329,7 +349,7 @@ class Actor {
 }
 const actors = {};
 const gl = new GLTFLoader();
-async function actor(k){ return actors[k] ||= new Actor(await gl.loadAsync(k + '.glb?v=3').catch(() => { throw new Error(k + '.glb'); })); }
+async function actor(k){ return actors[k] ||= new Actor(await gl.parseAsync(files_[k + '.glb'], '')); }
 const D3 = (x, y, z) => V3(x, y, z).normalize();
 function idle(t, k = 0){
   const b = Math.sin(t * 1.7 + k) * .018, q = Q().setFromEuler(new T.Euler(b * .6, Math.sin(t * .5 + k) * .05, b * .5));
@@ -662,45 +682,72 @@ function demoBody(now){
 /* ===================================================================
    화면 전환과 메뉴
 =================================================================== */
-const SC = ['home', 'family', 'coupon', 'ready', 'load']; const show = k => SC.forEach(s => $(s).hidden = s !== k);
+const SC = ['home', 'family', 'goals', 'coupon', 'setup', 'ready', 'load']; const show = k => SC.forEach(s => $(s).hidden = s !== k);
 let pending = null;
 function home(){
   run = null; music(''); turn++; voiceNodes.forEach(n => { try { n.stop(); } catch(e){} }); voiceEnd = 0; clearProps(); $('hud').hidden = $('cam').hidden = $('exit').hidden = $('sound').hidden = true; video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null; screenName = 'home'; resize(); pose = null;
-  $('home').innerHTML = `<div class="top"><h1>우리집 운동장</h1><div class="who"><span>몸풀기 캐릭터</span>${WHO.map(k => `<button data-c="${k}" class="${db.set.char === k ? 'on' : ''}">${esc(db.acc[k].name)}</button>`).join('')}</div><button data-go="set">설정</button><button class="teal" data-go="coupon">가족 외식권 ${left()}장</button></div>
-  <div class="cards"><button class="card" data-go="fire" style="background-image:url(bg_fire.jpg)"><b>소방관 출동</b><span>몸풀기 · 무릎 들기, 손 뻗기, 앉기</span></button><button class="card" data-go="farm" style="background-image:url(bg_farm.jpg)"><b>사과 농장</b><span>몸풀기 · 높이 뻗기, 옆걸음, 옆구리</span></button><button class="card" data-go="family" style="background-image:url(bg_room.jpg)"><b>가족 평일 홈트레이닝</b><span>목표를 채우고 외식권을 받아요</span></button></div>`;
+  $('home').innerHTML = `<div class="top"><h1>우리집 운동장</h1><button data-go="setup">설정</button><button class="teal" data-go="coupon">가족 외식권 ${left()}장</button></div>
+  <div class="cards"><button class="card" data-go="fire" style="background-image:url(${url('bg_fire.jpg')})"><b>소방관 출동</b><span>몸풀기 게임</span></button><button class="card" data-go="farm" style="background-image:url(${url('bg_farm.jpg')})"><b>사과 농장</b><span>몸풀기 게임</span></button><button class="card" data-go="family" style="background-image:url(${url('bg_room.jpg')})"><b>가족 홈트레이닝</b><span>다 함께 하고 외식권 받기</span></button></div><small id="ver">버전 ${VER}</small>`;
   show('home'); stage('room').then(() => { if (screenName === 'home') WHO.forEach((k, i) => { const a = actors[k]; if (a){ a.dress('cas'); a.root.visible = true; a.x = undefined; } }); }).catch(fail);
 }
-const DAYT = { done: '달성', ex: '패스', pre: '-', miss: '못함', open: '' };
-const dayBtn = (k, mon) => DAYN.map((n, i) => { const d = addDay(mon, i), s = k === 'fam' ? famDay(d) : dayState(db.acc[k], d); return `<button class="day ${s} ${d === today() ? 'today' : ''}" data-day="${k}|${d}" aria-label="${n} ${md(d)}">${n}<br>${s === 'open' && d === today() ? '오늘' : DAYT[s]}</button>`; }).join('');
-function weekLine(mon){ const w = weekOf(mon), a = `기본 ${SET.weekBase}장`; return w.settled ? `${a} + 달성 ${w.bonus}장 확정` : w.maybe ? `${a}, 다 채우면 +${w.maybe}장` : `${a}, 못한 날이 있어 추가 없음`; }
+const DAYT = { done: '완료', ex: '패스', pre: '-', miss: '못함', open: '' }, EXN = { sq: '앉았다<br>일어나기', lg: '누워서<br>다리 들기', pu: '무릎<br>팔굽혀펴기' };
+const face = k => `<img src="${url('face_' + k + '.jpg')}" alt="">`;
+const dayBtn = (k, mon) => DAYN.map((n, i) => { const d = addDay(mon, i), s = k === 'fam' ? famDay(d) : dayState(db.acc[k], d); return `<button class="day ${s} ${d === today() ? 'today' : ''}" data-day="${k}|${d}" aria-label="${n} ${md(d)}">${n}<small>${s === 'open' && d === today() ? '오늘' : DAYT[s] || '&nbsp;'}</small></button>`; }).join('');
+function weekLine(mon){ const w = weekOf(mon); return w.settled ? `이번 주 외식권 <b>${w.total}장</b>을 받았어요!` : w.maybe ? `금요일까지 다 함께 하면<br>외식권 <b>${w.maybe}장</b> 더!` : '이번 주는 빠진 날이 있어요.<br>다음 주에 다시 도전해요!'; }
+const setsOf = a => ({ all: EXK.filter(e => a.goal[e] > 0).length * db.set.sets, now: EXK.reduce((x, e) => x + (a.goal[e] > 0 ? Math.min(db.set.sets, a.days[today()]?.s?.[e] || 0) : 0), 0) });
 function family(){
-  screenName = 'family'; const mon = monday(today()), t = today(), wd = (toDate(t).getDay() + 6) % 7 < 5, rest = waiting(t);
-  $('family').innerHTML = `<div class="top"><button data-go="home">뒤로</button><h1>가족 홈트레이닝</h1><button class="teal" data-go="coupon">가족 외식권 ${left()}장</button></div>
-  <div class="famday"><div class="week">${dayBtn('fam', mon)}</div><span class="note">${wd ? (rest.length ? `오늘 ${rest.map(k => esc(db.acc[k].name)).join(', ')} 남음` : '오늘 가족 모두 완료!') + '<br>' : ''}${weekLine(mon)}</span><select id="sets" aria-label="세트 수">${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${db.set.sets === n ? 'selected' : ''}>${n}세트</option>`).join('')}</select><button class="go" data-train="1">가족 운동 시작</button></div>
-  <div class="fam">${WHO.map(k => { const a = db.acc[k], d = a.days[t], s = dayState(a, t), n = db.set.sets, all = EXK.filter(e => a.goal[e] > 0).length * n, now = d?.s ? EXK.reduce((x, e) => x + Math.min(n, d.s[e] || 0), 0) : 0; return `<section class="mem"><header><input value="${esc(a.name)}" data-name="${k}" maxlength="8" aria-label="이름"><span class="tick">${s === 'done' ? '오늘 완료' : s === 'ex' ? '오늘 패스' : `${now} / ${all}세트`}</span></header><div class="week">${dayBtn(k, mon)}</div>${EXK.map(e => `<div class="row"><span>${EX[e].name}</span><div class="step"><button data-st="${k}|${e}|-1" aria-label="줄이기">−</button><input inputmode="numeric" data-goal="${k}|${e}" value="${a.goal[e]}" aria-label="${EX[e].name} 한 세트 개수"><button data-st="${k}|${e}|1" aria-label="늘리기">+</button></div></div>`).join('')}<div class="fire"><select data-lv="${k}" aria-label="자세 기준">${['쉬움', '보통', '정확'].map((x, i) => `<option value="${i}" ${a.level === i ? 'selected' : ''}>자세 ${x}</option>`).join('')}</select>${s === 'done' ? '<button disabled style="flex:1">오늘 완료</button>' : `<button style="flex:1" data-day="${k}|${t}">${s === 'ex' ? '패스 사유 보기' : '오늘 패스하기'}</button>`}</div></section>`; }).join('')}</div><p class="note" style="margin-top:8px">숫자는 한 세트에 할 개수입니다. 한 운동을 한 세트씩 돌아가며 ${db.set.sets}세트까지 하고 다음 운동으로 넘어갑니다. 야근이나 출장으로 못 하는 날은 사유를 적고 패스하세요. 이름 아래 요일을 누르면 다른 날도 패스할 수 있어요.${canSave ? '' : ' 지금은 이 브라우저에 기록을 저장할 수 없습니다. 비공개 모드를 꺼주세요.'}</p>`;
+  screenName = 'family'; const t = today(), mon = monday(t), rest = waiting(t);
+  $('family').innerHTML = `<div class="top"><button data-go="home">← 처음으로</button><h1>오늘의 가족 운동</h1><button data-go="goals">운동 횟수 바꾸기</button><button class="teal" data-go="coupon">외식권 ${left()}장</button></div>
+  <div class="fam">${WHO.map(k => { const a = db.acc[k], s = dayState(a, t), n = setsOf(a); return `<section class="mem ${s}">${face(k)}<b>${esc(a.name)}</b><span class="st">${s === 'done' ? '오늘 운동 완료!' : s === 'ex' ? `오늘 패스 (${esc(a.ex[t] || '-')})` : n.now ? `${n.now}세트 했어요` : '아직 안 했어요'}</span><div class="bar"><i style="width:${s === 'done' ? 100 : n.now / (n.all || 1) * 100}%"></i></div>${s === 'done' ? '' : `<button data-day="${k}|${t}">${s === 'ex' ? '패스 취소하기' : '오늘은 못 해요'}</button>`}</section>`; }).join('')}</div>
+  <div class="foot"><div class="week">${dayBtn('fam', mon)}</div><div>${weekLine(mon)}</div><button class="go" data-train="1">${rest.length ? '운동 시작' : '한 번 더 하기'}</button></div>${canSave ? '' : '<p class="note">이 브라우저는 기록을 저장할 수 없습니다. 비공개 모드를 꺼주세요.</p>'}`;
   show('family');
 }
+function goals(){
+  screenName = 'goals';
+  $('goals').innerHTML = `<div class="top"><h1>한 세트에 몇 개씩 할까요?</h1><button class="teal big" style="min-height:48px!important;font-size:19px!important" data-go="family">다 정했어요</button></div>
+  <div class="goal"><span></span>${WHO.map(k => `<div class="h">${face(k)}${esc(db.acc[k].name)}</div>`).join('')}${EXK.map(e => `<div class="x"><img src="${url('ex_' + e + '.jpg')}" alt=""><span>${EXN[e]}</span></div>${WHO.map(k => `<div class="step"><button data-st="${k}|${e}|-1" aria-label="줄이기">−</button><input inputmode="numeric" data-goal="${k}|${e}" value="${db.acc[k].goal[e]}" aria-label="${esc(db.acc[k].name)} ${EX[e].name} 개수"><button data-st="${k}|${e}|1" aria-label="늘리기">+</button></div>`).join('')}`).join('')}</div>
+  <div class="line"><span>돌아가면서 몇 세트?</span><div class="seg" style="flex:1">${[1, 2, 3, 4, 5].map(n => `<button data-sets="${n}" class="${db.set.sets === n ? 'on' : ''}">${n}세트</button>`).join('')}</div></div>
+  <div class="goal"><div class="x"><span>자세 난이도</span></div>${WHO.map(k => `<div class="seg">${['쉬움', '보통', '어려움'].map((x, i) => `<button data-lv="${k}|${i}" class="${db.acc[k].level === i ? 'on' : ''}">${x}</button>`).join('')}</div>`).join('')}</div>`;
+  show('goals');
+}
 function coupon(){
-  screenName = 'coupon'; const wk = weeks().reverse().slice(0, 12);
-  $('coupon').innerHTML = `<div class="top"><button data-go="home">뒤로</button><h1>가족 외식권 관리</h1><button data-go="family">홈트레이닝</button></div><div class="cols"><div><h2>현재 가족 외식권</h2><div class="tik"><div>남은 외식권<strong>${left()}장</strong></div><div>받은 외식권<strong>${earned()}장</strong></div><div>사용한 외식권<strong>${used()}장</strong></div></div><p class="note" style="margin:10px 0">가족에게 매주 기본 ${SET.weekBase}장을 줍니다. 월요일부터 금요일까지 패스 없이 모두 달성하면 ${SET.bonusPerfect}장, 사유를 적고 패스한 날이 있지만 나머지를 모두 달성하면 ${SET.bonusExcused}장을 더 줍니다.</p><h2>주간 기록</h2><table>${wk.map(m => `<tr><td style="white-space:nowrap;vertical-align:top;padding-top:14px">${md(m)} 주<br><b>+${weekOf(m).total}장</b></td><td>${['fam', ...WHO].map(k => `<div class="wk ${k}"><span>${k === 'fam' ? '가족' : esc(db.acc[k].name)}</span><div class="week">${dayBtn(k, m)}</div></div>`).join('')}</td></tr>`).join('')}</table></div>
-  <div><h2>외식권 사용</h2><form id="uf"><input name="n" type="number" min="1" value="1" aria-label="장수"><input name="memo" maxlength="30" placeholder="어디서 썼나요?"><button class="go">사용</button></form><h2>사용 내역</h2>${db.use.length ? `<table><tr><th>날짜</th><th>장수</th><th>내용</th><th></th></tr>${[...db.use].reverse().map(u => `<tr><td>${md(u.date)}</td><td>${u.n}장</td><td>${esc(u.memo || '-')}</td><td><button data-undo="${u.id}">취소</button></td></tr>`).join('')}</table>` : '<p class="note">아직 사용한 외식권이 없어요.</p>'}<h2 style="margin-top:16px">기록 백업</h2><p class="note">기록은 이 스마트폰의 브라우저에만 저장됩니다. 인터넷 기록을 지우면 함께 사라지니 가끔 백업해 주세요.</p><div style="display:flex;gap:8px;margin-top:8px"><button id="bk">백업 저장</button><button id="rs">백업 불러오기</button><input type="file" id="rf" accept=".json,application/json" hidden></div></div></div>`;
+  screenName = 'coupon'; const mon = monday(today()), wk = weeks().reverse().slice(1, 13);
+  $('coupon').innerHTML = `<div class="top"><button data-go="home">← 처음으로</button><h1>가족 외식권</h1><button class="teal" data-go="family">운동하러 가기</button></div>
+  <div class="cols"><div class="ticket">우리 가족 외식권<strong>${left()}장</strong><button data-use="1" ${left() ? '' : 'disabled'}>외식권 쓰기</button></div>
+  <div style="display:flex;flex-direction:column;gap:12px"><div class="box"><b>이번 주</b><div class="week">${dayBtn('fam', mon)}</div><div>${weekLine(mon).replace('<br>', ' ')}</div></div>
+  <div class="box"><b>외식권 받는 방법</b><div class="rule"><span>매주 기본으로</span><b>${SET.weekBase}장</b><span>월~금, 세 명 모두 하루도 안 빠지면</span><b>+${SET.bonusPerfect}장</b><span>이유를 적고 패스한 날이 있으면</span><b>+${SET.bonusExcused}장</b></div></div>
+  <div class="box"><b>사용한 기록</b>${db.use.length ? [...db.use].reverse().map(u => `<div class="li"><span>${md(u.date)} · ${esc(u.memo || '외식')}</span><b>${u.n}장</b><button data-undo="${u.id}">취소</button></div>`).join('') : '<span class="note">아직 쓰지 않았어요.</span>'}</div>
+  ${wk.length ? `<div class="box"><b>지난 주 기록</b>${wk.map(m => `<div class="li"><span>${md(m)} 주</span><div class="week">${dayBtn('fam', m)}</div><b>+${weekOf(m).total}장</b></div>`).join('')}</div>` : ''}</div></div>`;
   show('coupon');
 }
-function ask(html, btns){ const d = $('dlg'); d.innerHTML = html + `<div class="btn">${btns.map((b, i) => `<button data-i="${i}" class="${b[2] || ''}">${b[0]}</button>`).join('')}</div>`; d.onclick = e => { const i = e.target.dataset?.i; if (e.target.dataset?.fill){ d.querySelector('input').value = e.target.dataset.fill; return; } if (i === undefined) return; const v = d.querySelector('input')?.value; d.close(); btns[i][1]?.(v); }; d.showModal(); }
-const redraw = () => screenName === 'family' ? family() : screenName === 'coupon' ? coupon() : home();
+function useCoupon(n = 1){
+  ask(`<div style="display:grid;grid-template-columns:1fr 230px;align-items:center;gap:12px;margin-bottom:10px"><b>몇 장 쓸까요?</b><div class="step" style="box-shadow:none;background:#f1ece0"><button data-un="-1">−</button><b style="font-size:28px"><span id="un">${n}</span>장</b><button data-un="1">+</button></div></div><b>무엇을 먹었나요?</b><div class="quick">${['고기', '치킨', '피자', '중식', '뷔페'].map(x => `<button data-fill="${x}">${x}</button>`).join('')}</div><input maxlength="30" placeholder="직접 적어도 돼요">`, [['취소'], ['쓰기', v => { const c = clamp(+$('un').textContent, 1, left()); db.use.push({ id: Date.now().toString(36), n: c, memo: (v || '').trim(), date: today() }); save(); coupon(); }, 'go']]);
+}
+function setup(){
+  screenName = 'setup'; const d = db.set, two = (k, on, a = '켜기', b = '끄기') => `<div class="seg"><button data-set="${k}|1" class="${on ? 'on' : ''}">${a}</button><button data-set="${k}|0" class="${on ? '' : 'on'}">${b}</button></div>`;
+  $('setup').innerHTML = `<div class="top"><button data-go="home">← 처음으로</button><h1>설정</h1></div><div class="box"><div class="sw"><span>배경음악</span>${two('music', d.music)}</div><div class="sw"><span>음성 안내<small>개수 세기, 차례 알림</small></span>${two('voice', d.voice)}</div><div class="sw"><span>카메라<small>보통은 뒷면을 써요</small></span>${two('cam', facing !== 'user', '뒷면', '앞면')}</div></div>
+  <div class="box"><b>가족 이름</b><div class="fam">${WHO.map(k => `<label style="display:flex;align-items:center;gap:8px"><span style="flex:none">${face(k).replace('<img', '<img style="width:44px;height:44px;border-radius:50%"')}</span><input value="${esc(db.acc[k].name)}" data-name="${k}" maxlength="8" style="width:100%;min-width:0;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:18px;user-select:text;-webkit-user-select:text"></label>`).join('')}</div></div>
+  <div class="box"><b>기록 보관</b><span class="note">운동 기록은 이 스마트폰에만 저장돼요. 인터넷 기록을 지우기 전에 꼭 저장해 두세요.</span><div style="display:flex;gap:10px"><button id="bk">파일로 저장하기</button><button id="rs">저장한 파일 불러오기</button><input type="file" id="rf" accept=".json,application/json" hidden></div></div>`;
+  show('setup');
+}
+function ask(html, btns){ const d = $('dlg'); d.innerHTML = html + `<div class="btn">${btns.map((b, i) => `<button data-i="${i}" class="${b[2] || ''}">${b[0]}</button>`).join('')}</div>`; d.onclick = e => { const i = e.target.dataset?.i; if (e.target.dataset?.un){ $('un').textContent = clamp(+$('un').textContent + +e.target.dataset.un, 1, left()); return; } if (e.target.dataset?.fill){ d.querySelector('input').value = e.target.dataset.fill; return; } if (i === undefined) return; const v = d.querySelector('input')?.value; d.close(); btns[i][1]?.(v); }; d.showModal(); }
+const redraw = () => screenName === 'family' ? family() : screenName === 'coupon' ? coupon() : screenName === 'setup' ? setup() : home();
 function editDay(k, d){
   if (k === 'fam') return ask(`<b>우리 가족 · ${md(d)}</b><br>${WHO.map(x => `${esc(db.acc[x].name)}: ${{ done: '달성', ex: `패스${db.acc[x].ex[d] ? ` (${esc(db.acc[x].ex[d])})` : ''}`, pre: '시작 전', miss: '못함', open: '남음' }[dayState(db.acc[x], d)]}`).join('<br>')}`, [['닫기']]);
   const a = db.acc[k], s = dayState(a, d), nm = `${esc(a.name)} · ${md(d)}`;
   if (s === 'done') return ask(`<b>${nm}</b><br>목표를 달성한 날이에요. ${EXK.map(e => `${EX[e].name} ${a.days[d][e]}개`).join(', ')}`, [['닫기']]);
   if (s === 'pre') return ask(`<b>${nm}</b><br>기록을 시작하기 전 날이에요. 이번 주는 가족이 남은 날을 모두 달성하면 외식권 ${SET.bonusExcused}장을 더 받아요.`, [['닫기']]);
-  if (s === 'ex') return ask(`<b>${nm}</b><br>사유를 적고 패스한 날이에요.<br>사유: ${esc(a.ex[d] || '-')}`, [['패스 취소', () => { delete a.ex[d]; save(); redraw(); }], ['닫기']]);
-  const form = (warn = '') => ask(`<b>${nm} 패스하기</b><br>불가피하게 못 하는 사유를 적어주세요.<div class="quick">${['야근', '출장', '몸이 아픔', '가족 행사'].map(x => `<button data-fill="${x}">${x}</button>`).join('')}</div><input maxlength="30" placeholder="사유를 입력하세요">${warn}`, [['취소'], ['패스하기', v => { if (!v?.trim()) return setTimeout(() => form('<span style="color:var(--red)">사유를 입력해야 패스할 수 있어요.</span>'), 0); a.ex[d] = v.trim(); save(); redraw(); }, 'teal']]);
+  if (s === 'ex') return ask(`<b>${nm}</b><br>패스한 날이에요.<br>이유: ${esc(a.ex[d] || '-')}`, [['패스 취소하기', () => { delete a.ex[d]; save(); redraw(); }], ['닫기']]);
+  const form = (warn = '') => ask(`<b>${nm}</b><br>왜 못 하나요?<div class="quick">${['야근', '출장', '몸이 아픔', '가족 행사'].map(x => `<button data-fill="${x}">${x}</button>`).join('')}</div><input maxlength="30" placeholder="다른 이유를 적어주세요">${warn}`, [['취소'], ['패스하기', v => { if (!v?.trim()) return setTimeout(() => form('<span style="color:var(--red)">이유를 고르거나 적어주세요.</span>'), 0); a.ex[d] = v.trim(); save(); redraw(); }, 'teal']]);
   form();
 }
 function ready(g){
   getClip('voice.mp3').catch(() => {}); getClip(`music_${g.train ? 'train' : g.name}.mp3`).catch(() => {});
   pending = g; const train = g.train, n = train ? '가족 홈트레이닝' : g.name === 'fire' ? '소방관 출동' : '사과 농장';
-  $('ready').innerHTML = `<div><h1>${n}</h1><ol><li>폰 화면을 TV에 미러링해 주세요</li><li>폰을 TV 옆에 가로로 세우고 뒷면이 나를 보게 해주세요</li><li>${train ? '누웠을 때도 온몸이 나오게 2.5~3m 떨어져 주세요' : '머리부터 발끝까지 나오게 2~3m 떨어져 주세요'}</li><li>${train ? '눕는 운동은 TV와 나란히, 옆모습이 보이게, 기다리는 가족은 화면 밖에 있어 주세요' : '밝은 곳에서, 주변 물건을 치우고 해주세요'}</li></ol>${train ? `<div class="chips"><span>지금 할 사람</span>${WHO.map(k => `<button data-join="${k}" class="${g.train.includes(k) ? 'on' : ''}">${esc(db.acc[k].name)}</button>`).join('')}</div>` : ''}</div><div class="side"><button class="go" data-start="cam">카메라 켜고 시작</button><button class="teal" data-sound="1">소리 확인</button><button data-start="demo">카메라 없이 구경하기</button><button data-go="${train ? 'family' : 'home'}">뒤로</button><div id="msg" role="status"></div></div>`;
+  const I1 = '<svg viewBox="0 0 92 66" fill="none" stroke="#ffd75a" stroke-width="3"><rect x="22" y="6" width="64" height="40" rx="3"/><path d="M42 54h24"/><rect x="4" y="32" width="26" height="15" rx="3" fill="#ffd75a" stroke="none"/><path d="M12 24a9 9 0 0 1 9-9"/></svg>', I2 = '<svg viewBox="0 0 92 66" fill="none" stroke="#ffd75a" stroke-width="3"><rect x="4" y="6" width="54" height="36" rx="3"/><path d="M20 52h22"/><rect x="64" y="26" width="26" height="16" rx="3" fill="#ffd75a" stroke="none"/><circle cx="84" cy="31" r="2.6" fill="#14202b" stroke="none"/><path d="M62 47h30"/></svg>', I3 = '<svg viewBox="0 0 92 66" fill="none" stroke="#ffd75a" stroke-width="3" stroke-linecap="round"><rect x="3" y="28" width="20" height="13" rx="2" fill="#ffd75a" stroke="none"/><path d="M29 35h32M34 30l-5 5 5 5M56 30l5 5-5 5"/><circle cx="77" cy="13" r="6"/><path d="M77 20v20M77 25l-8 9M77 25l8 9M77 40l-7 18M77 40l7 18"/></svg>';
+  $('ready').innerHTML = `<div class="top"><button data-go="${train ? 'family' : 'home'}">← 뒤로</button><h1>${n}</h1><button data-sound="1">소리 들어보기</button><button data-start="demo">구경하기</button></div>
+  <div class="steps"><div>${I1}<b>1.</b> 폰 화면을<br>TV에 연결해요</div><div>${I2}<b>2.</b> 폰을 TV 옆에 가로로 세워요<br>(뒷면 카메라가 나를 보게)</div><div>${I3}<b>3.</b> 세 걸음(2.5m) 물러나<br>온몸이 보이게 서요</div></div><div id="msg" role="status">${train ? '기다리는 가족은 카메라에 안 보이는 곳에 있어 주세요' : ''}</div>
+  <div class="bot"><div class="chips">${train ? `<span>누가 할까요?</span>${WHO.map(k => `<button data-join="${k}" class="${g.train.includes(k) ? 'on' : ''}">${face(k)}${esc(db.acc[k].name)}</button>`).join('')}` : `<span>누가 할까요?</span>${WHO.map(k => `<button data-c="${k}" class="${db.set.char === k ? 'on' : ''}">${face(k)}${esc(db.acc[k].name)}</button>`).join('')}`}</div><button class="go big" data-start="cam">시작하기</button></div>`;
   show('ready');
 }
 const ERR = { NoHttps: '카메라는 https 주소에서만 켜집니다. GitHub Pages 주소로 접속해 주세요.', NotAllowedError: '카메라가 차단되어 있습니다. 브라우저 설정에서 이 사이트의 카메라를 허용해 주세요.', NotFoundError: '카메라를 찾지 못했습니다.', NotReadableError: '다른 앱이 카메라를 쓰고 있습니다. 그 앱을 닫고 다시 눌러 주세요.' };
@@ -712,22 +759,25 @@ async function start(useCam){
   try {
     if (useCam){ msg('카메라를 켜는 중입니다'); $('cam').hidden = false; await openCamera(); audioOn(); if (!detector){ msg('동작 인식을 준비하는 중입니다. 처음에는 조금 걸립니다'); detector = await makeDetector('full'); } }
     msg('화면을 준비하는 중입니다'); music(''); if (g.train) await startTrain(g.train); else await startGame(g.name); audioOn(); setTimeout(soundNote, 1500); awake();
-  } catch(e){ console.error(e); $('cam').hidden = true; video.srcObject?.getTracks().forEach(t => t.stop()); msg(ERR[e?.name] || (/\.(glb|jpg|mp3)$/.test(e?.message) ? `${e.message} 파일을 찾지 못했습니다. index.html과 같은 폴더에 올려주세요.` : '동작 인식을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.')); }
+  } catch(e){ console.error(e); $('cam').hidden = true; video.srcObject?.getTracks().forEach(t => t.stop()); msg(ERR[e?.name] || (/\.dat$/.test(e?.message) ? `${e.message} 파일을 찾지 못했습니다. index.html과 같은 폴더에 올려주세요.` : '동작 인식을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.')); }
   bs.forEach(b => b.disabled = false);
 }
 async function enter(k, dress, bg){ const a = await actor(k); await stage(bg); clearProps(); for (const n in actors) actors[n].root.visible = false; a.dress(dress); a.root.visible = true; a.x = undefined; me = a; SC.forEach(s => $(s).hidden = true); $('hud').hidden = $('exit').hidden = false; $('cam').hidden = demo; screenName = 'play'; zoomIn = 1; resize(); hud(); }
 async function startGame(n){ await enter(db.set.char, n === 'fire' ? 'fire' : 'cas', n); run = n === 'fire' ? new FireGame() : new FarmGame(); music(run.song); say('카메라 앞에 서주세요'); }
 async function startTrain(ks){ run = null; await Promise.all(ks.map(actor)); await enter(ks[0], 'cas', 'room'); run = new Train(ks); music('train'); }
-function setting(){ const d = db.set; ask(`<b>설정</b>`, [[`배경음악 ${d.music ? '끄기' : '켜기'}`, () => { d.music = !d.music; save(); level(); setting(); }], [`음성 안내 ${d.voice ? '끄기' : '켜기'}`, () => { d.voice = !d.voice; save(); setting(); }], [facing === 'user' ? '뒷면 카메라 쓰기' : '앞면 카메라 쓰기', () => { facing = facing === 'user' ? 'environment' : 'user'; setting(); }], ['닫기', null, 'teal']]); }
 document.addEventListener('pointerup', audioOn); document.addEventListener('touchend', audioOn);
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.c){ db.set.char = d.c; save(); home(); }
-  else if (d.go) ({ home, family, coupon, set: setting, fire: () => ready({ name: 'fire' }), farm: () => ready({ name: 'farm' }) })[d.go]();
+  if (d.c){ db.set.char = d.c; save(); document.querySelectorAll('[data-c]').forEach(x => x.classList.toggle('on', x === b)); }
+  else if (d.go) ({ home, family, coupon, goals, setup, fire: () => ready({ name: 'fire' }), farm: () => ready({ name: 'farm' }) })[d.go]();
   else if (d.day) editDay(...d.day.split('|'));
   else if (d.st){ const [k, x, v] = d.st.split('|'); db.acc[k].goal[x] = clamp(db.acc[k].goal[x] + +v, 0, 99); save(); document.querySelector(`[data-goal="${k}|${x}"]`).value = db.acc[k].goal[x]; }
-  else if (d.train){ const ok = WHO.filter(k => EXK.some(x => db.acc[k].goal[x] > 0)), w = waiting(today()).filter(k => ok.includes(k)); if (!ok.length) ask('한 세트 개수를 1개 이상 입력해 주세요.', [['확인']]); else ready({ train: w.length ? w : ok }); }
+  else if (d.train){ const ok = WHO.filter(k => EXK.some(x => db.acc[k].goal[x] > 0)), w = waiting(today()).filter(k => ok.includes(k)); if (!ok.length) goals(); else ready({ train: w.length ? w : ok }); }
   else if (d.join){ const w = pending.train, k = d.join, has = w.includes(k); if (has && w.length === 1) return; if (!has && !EXK.some(x => db.acc[k].goal[x] > 0)) return ask('이 가족의 한 세트 개수를 먼저 입력해 주세요.', [['확인']]); pending.train = WHO.filter(x => x === k ? !has : w.includes(x)); b.classList.toggle('on', !has); }
+  else if (d.sets){ db.set.sets = +d.sets; save(); goals(); }
+  else if (d.lv){ const [k, v] = d.lv.split('|'); db.acc[k].level = +v; save(); goals(); }
+  else if (d.set){ const [k, v] = d.set.split('|'); if (k === 'cam') facing = +v ? 'environment' : 'user'; else { db.set[k] = !!+v; save(); level(); } setup(); }
+  else if (d.use) useCoupon();
   else if (d.sound) soundTest();
   else if (d.start) start(d.start === 'cam');
   else if (d.undo){ const u = db.use.find(u => u.id === d.undo); ask(`${md(u.date)} ${u.n}장 사용을 취소하고 외식권을 되돌릴까요?`, [['아니요'], ['되돌리기', () => { db.use = db.use.filter(x => x !== u); save(); coupon(); }, 'teal']]); }
@@ -739,14 +789,11 @@ document.addEventListener('change', async e => {
   const t = e.target, d = t.dataset;
   if (d.name){ db.acc[d.name].name = t.value.trim() || { dad: '아빠', mom: '엄마', girl: '딸' }[d.name]; t.value = db.acc[d.name].name; save(); }
   else if (d.goal){ const [k, x] = d.goal.split('|'); db.acc[k].goal[x] = clamp(parseInt(t.value) || 0, 0, 99); t.value = db.acc[k].goal[x]; save(); }
-  else if (t.id === 'sets'){ db.set.sets = +t.value; save(); family(); }
-  else if (d.lv){ db.acc[d.lv].level = +t.value; save(); }
-  else if (t.id === 'rf' && t.files[0]){ try { const s = JSON.parse(await t.files[0].text()); if (!WHO.every(k => s.acc?.[k]?.goal && s.acc[k].days && s.acc[k].ex && s.acc[k].start) || !Array.isArray(s.use)) throw 0; ask('지금 기록을 백업 내용으로 바꿀까요?', [['아니요'], ['바꾸기', () => { db = { ...blank(), ...s }; save(); coupon(); }, 'teal']]); } catch(_){ ask('이 게임의 백업 파일이 아니에요.', [['확인']]); } t.value = ''; }
+  else if (t.id === 'rf' && t.files[0]){ try { const s = JSON.parse(await t.files[0].text()); if (!WHO.every(k => s.acc?.[k]?.goal && s.acc[k].days && s.acc[k].ex && s.acc[k].start) || !Array.isArray(s.use)) throw 0; ask('지금 기록을 백업 내용으로 바꿀까요?', [['아니요'], ['바꾸기', () => { db = { ...blank(), ...s }; save(); setup(); }, 'teal']]); } catch(_){ ask('이 게임의 백업 파일이 아니에요.', [['확인']]); } t.value = ''; }
 });
-document.addEventListener('submit', e => { if (e.target.id !== 'uf') return; e.preventDefault(); const f = new FormData(e.target), n = Math.max(1, parseInt(f.get('n')) || 1); if (n > left()) return ask(`남은 가족 외식권은 ${left()}장이에요.`, [['확인']]); db.use.push({ id: Date.now().toString(36), n, memo: f.get('memo').trim(), date: today() }); save(); coupon(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ ac?.resume?.(); if (run){ awake(); if (!demo) video.play().catch(() => {}); } } else ac?.suspend?.(); });
 window.addEventListener('focus', () => { if (ac && ac.state !== 'running') ac.resume().catch(() => {}); });
-function fail(e){ console.error(e); show('load'); $('load').textContent = /\.(glb|jpg|mp3)$/.test(e?.message) ? `${e.message} 파일을 찾지 못했습니다. index.html과 같은 폴더에 올려주세요.` : '화면을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.'; }
+function fail(e){ console.error(e); show('load'); $('load').textContent = /\.dat$/.test(e?.message) ? `${e.message} 파일을 찾지 못했습니다. index.html과 같은 폴더에 올려주세요.` : '화면을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.'; }
 
 /* ===== 반복 ===== */
 let last = 0, slow = 0;
@@ -759,7 +806,7 @@ function frame(now){
   else return;
   drawFx(dt, now / 1000); renderer.render(scene, camera);
 }
-(async () => { try { let n = 0; await stage('room'); await Promise.all(WHO.map(k => actor(k).then(() => { $('load').textContent = `가족을 불러오는 중입니다 ${++n} / 3`; }))); home(); } catch(e){ fail(e); } requestAnimationFrame(frame); })();
+(async () => { try { let n = 0; await loadPack(n => { $('load').textContent = `불러오는 중입니다 ${n}%`; }); await stage('room'); await Promise.all(WHO.map(k => actor(k).then(() => { $('load').textContent = `가족을 준비하는 중입니다 ${++n} / 3`; }))); home(); } catch(e){ fail(e); } requestAnimationFrame(frame); })();
 </script>
 </body>
 </html>
