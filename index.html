@@ -7,8 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>꼬마 소방대 출동!</title>
 <style>
+@font-face{font-family:"NexonLv2Gothic";src:url("NexonLv2Gothic.ttf") format("truetype");font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#101b33;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#101b33;color:#fff;font-family:"NexonLv2Gothic",-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;user-select:none;-webkit-user-select:none}
 #game{position:fixed;inset:0;width:100%;height:100%}
 /* 모서리 카메라 화면 */
 #cam{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:12px;width:21vw;max-width:360px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:3px solid #fff;background:#000;display:none}
@@ -259,7 +260,7 @@ function update(dt, tracked){
 
 /* ===== 그리기 ===== */
 function text(s, x, y, size, color = '#fff', align = 'center', stroke = true){
-  g.font = `800 ${size}px -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif`;
+  g.font = `800 ${size}px "NexonLv2Gothic",-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif`;
   g.textAlign = align; g.textBaseline = 'middle';
   if (stroke){ g.lineWidth = size * .2; g.lineJoin = 'round'; g.strokeStyle = 'rgba(12,22,46,.85)'; g.strokeText(s, x, y); }
   g.fillStyle = color; g.fillText(s, x, y);
