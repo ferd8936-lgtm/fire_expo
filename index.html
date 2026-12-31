@@ -79,13 +79,13 @@ dialog{margin:auto;border:0;border-radius:14px;padding:18px;width:min(560px,90vw
 #hud .c{position:absolute;left:0;right:0;top:2vh;text-align:center}
 #big{font-size:9vh;font-weight:700;line-height:1.15;color:#ffd75a}#sub{font-size:4.9vh;line-height:1.35}
 #bar{margin:1vh auto 0;width:38vw;height:2.8vh;border-radius:9px;background:rgba(5,12,18,.65);overflow:hidden}#bar i{display:block;height:100%;width:0;background:#4fd68a}
-#lt{position:absolute;left:calc(3vw + env(safe-area-inset-left));top:17vh;font-size:5.6vh;line-height:1.35}#lt em{display:block;font-style:normal;font-weight:700;font-size:24vh;line-height:1}
+#lt{position:absolute;left:calc(3vw + env(safe-area-inset-left));top:20vh;font-size:5.6vh;line-height:1.35}#lt em{display:block;font-style:normal;font-weight:700;font-size:24vh;line-height:1}
 #rt span{opacity:.75;font-size:.82em}#rt span.now{opacity:1;color:#ffd75a;font-weight:700}
 #rt{position:absolute;right:calc(3vw + env(safe-area-inset-right));top:3vh;font-size:6vh;text-align:right;line-height:1.4}
 #low{position:absolute;left:3vw;right:27vw;bottom:3vh;font-size:5.2vh;color:#ffb39f}
 #fps{position:absolute;left:calc(10px + env(safe-area-inset-left));bottom:3px;font-size:11px;opacity:.75}
 #sound{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);background:var(--gold);font-size:20px;padding:14px 22px}
-#exit{position:fixed;left:calc(12px + env(safe-area-inset-left));top:10px;background:rgba(8,16,22,.6);color:#fff}
+#exit,#hold{position:fixed;left:calc(12px + env(safe-area-inset-left));top:10px;background:rgba(8,16,22,.6);color:#fff;font-size:17px;min-height:46px}#hold{left:calc(98px + env(safe-area-inset-left))}#hold.on{background:var(--gold);color:var(--ink);font-weight:700}#skip{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--red);color:#fff;font-size:22px;font-weight:700;min-height:58px;padding:8px 30px}
 #cam{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:12px;width:21vw;max-width:360px;border-radius:10px;overflow:hidden;border:3px solid #fff;background:#000}
 #cam.bad{border-color:#ff5a3c}#cam.good{border-color:#4fd68a}
 #cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}#cam video{transform:scaleX(-1)}
@@ -99,7 +99,7 @@ dialog{margin:auto;border:0;border-radius:14px;padding:18px;width:min(560px,90vw
 <canvas id="view"></canvas>
 <div id="hud" hidden><div class="c"><div id="big"></div><div id="sub"></div><div id="bar"><i></i></div></div><div id="lt"></div><div id="rt"></div><div id="low"></div><div id="fps"></div></div>
 <div id="cam" hidden><video id="video" playsinline muted autoplay></video><canvas id="bones"></canvas></div>
-<button id="exit" hidden>나가기</button>
+<button id="exit" hidden>나가기</button><button id="hold" hidden>잠깐 멈춤</button><button id="skip" hidden>바로 시작</button>
 <button id="sound" hidden>화면을 누르면 소리가 켜져요</button>
 <div id="home" class="safe" hidden></div>
 <div id="family" class="safe sheet" hidden></div>
@@ -139,10 +139,10 @@ const LIB = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
 const MODEL = k => `https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${k}/float16/1/pose_landmarker_${k}.task`;
 const $ = id => document.getElementById(id);
 /* 캐릭터, 배경, 소리가 모두 들어 있는 파일 */
-const VER = 4, PACK = 'game4.dat', files_ = {}, urls = {};
+const VER = 5, PACK = 'game5.dat', files_ = {}, urls = {};
 async function loadPack(tick){
   const r = await fetch(PACK).catch(() => null); if (!r || !r.ok) throw new Error(PACK);
-  const total = +r.headers.get('content-length') || 12749143, rd = r.body.getReader(), parts = []; let got = 0;
+  const total = +r.headers.get('content-length') || 10355382, rd = r.body.getReader(), parts = []; let got = 0;
   for (;;){ const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; tick(Math.min(99, Math.round(got / total * 100))); }
   const raw = await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(raw).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, n)));
   let o = 4 + n; for (const [name, len] of head){ files_[name] = raw.slice(o, o + len); o += len; }
@@ -215,11 +215,11 @@ function audioOn(){   // 화면을 누를 때마다 호출해서 소리가 막�
       musicGain = ac.createGain(); musicGain.gain.value = 0; musicGain.connect(master); voiceGain = ac.createGain(); voiceGain.gain.value = 1.9; voiceGain.connect(master); ac.onstatechange = soundNote;
       keepAlive = new Audio(silentWav()); keepAlive.loop = true; keepAlive.setAttribute('playsinline', '');   // 아이폰 무음 스위치에서도 들리게 함
     }
-    if (ac.state !== 'running') ac.resume().then(soundNote).catch(() => {});
+    if (!held && ac.state !== 'running') ac.resume().then(soundNote).catch(() => {});
     if (keepAlive.paused) keepAlive.play().catch(() => {});
   } catch(e){ console.error(e); }
 }
-function soundNote(){ const m = $('sound'); if (m) m.hidden = !(screenName === 'play' && ac && ac.state !== 'running'); }
+function soundNote(){ const m = $('sound'); if (m) m.hidden = !(screenName === 'play' && !held && ac && ac.state !== 'running'); }
 function beep(f, len = .12, type = 'triangle', vol = .22, when = 0){
   if (!ac) return;
   const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + when;
@@ -276,8 +276,8 @@ const backdrop = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({
 const floor = new T.Mesh(new T.PlaneGeometry(12, 8), new T.ShadowMaterial({ opacity: .5 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 const sun = new T.DirectionalLight(0xffffff, 2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -2.4, right: 2.4, top: 2.6, bottom: -1, near: .5, far: 12 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02; sun.shadow.radius = 4; scene.add(sun, sun.target);
 const rim = new T.DirectionalLight(0xffffff, 1); scene.add(rim);
-const fill = new T.DirectionalLight(0xffffff, 1); fill.position.set(.6, 1.0, 5); const sky = new T.HemisphereLight(0xffffff, 0x887766, 1); scene.add(fill, sky);
-let zoomIn = 1, screenName = 'home', ratio = Math.min(devicePixelRatio || 1, 1.75);
+const fill = new T.DirectionalLight(0xffffff, 1); fill.position.set(.6, 1.0, 5); const sky = new T.HemisphereLight(0xffffff, 0xf0e4dc, 1); scene.add(fill, sky);
+let held = false, zoomIn = 1, screenName = 'home', ratio = Math.min(devicePixelRatio || 1, 1.75);
 function resize(){
   if (screenName === 'home') camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .10, innerWidth, innerHeight); else if (zoomIn > 1){ const z = zoomIn; camera.setViewOffset(innerWidth * z, innerHeight * z, innerWidth * (z - 1) / 2, innerHeight * (z - 1) * .78, innerWidth, innerHeight); } else camera.clearViewOffset();
   renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
@@ -286,9 +286,9 @@ function resize(){
 addEventListener('resize', resize); resize();
 const texLoad = new T.TextureLoader(), pm = new T.PMREMGenerator(renderer), stageCache = {};
 const LOOK = {
-  room: { sun: [0xfff1e0, 1.7, -2.6, 3.6, 2.2], rim: [0xcfe4ff, 1.3, -3, 2.4, -3], env: .9, shadow: .42, fill: [0xffffff, .95], sky: .85 },
-  fire: { sun: [0xffd0a0, 1.6, 2.2, 3.4, 3], rim: [0xff6a22, 3.4, .5, 2.6, -4], env: 1.3, shadow: .6, fill: [0xffe2c4, 1.2], sky: .8 },
-  farm: { sun: [0xfff0d0, 2.0, -3, 3, 1.6], rim: [0xfff0c8, 1.8, -2.5, 3, -3], env: 1.0, shadow: .5, fill: [0xffffff, .8], sky: .7 }
+  room: { sun: [0xfff6ea, 1.5, -1.8, 3.4, 3.4], rim: [0xffffff, 0, -3, 2.4, -3], env: .5, shadow: .42, fill: [0xffffff, 0], sky: 1.95 },
+  fire: { sun: [0xffdcb4, 1.5, 2.0, 3.2, 3.6], rim: [0xff6a22, .5, .5, 2.6, -4], env: .8, shadow: .6, fill: [0xffe2c4, 0], sky: 1.65 },
+  farm: { sun: [0xfff4dc, 1.7, -2.4, 3.2, 2.8], rim: [0xfff0c8, 0, -2.5, 3, -3], env: .6, shadow: .5, fill: [0xffffff, 0], sky: 1.85 }
 };
 async function stage(name){
   const s = stageCache[name] ||= await (async () => {
@@ -304,10 +304,14 @@ async function stage(name){
 const LIMB = [['upperarm', 'lowerarm'], ['lowerarm', 'hand'], ['thigh', 'calf'], ['calf', 'foot']];
 const ORDER = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head', ...['l', 'r'].flatMap(s => ['clavicle', 'upperarm', 'lowerarm', 'hand', 'thigh', 'calf', 'foot'].map(b => b + '_' + s))];
 const basis = (x, y) => { const Y = y.clone().normalize(), X = x.clone().addScaledVector(Y, -x.dot(Y)).normalize(), Z = X.clone().cross(Y); return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, Z)); };
+const toonMap = new T.DataTexture(new Uint8Array([150, 205, 255, 255]), 4, 1, T.RedFormat); toonMap.minFilter = toonMap.magFilter = T.LinearFilter; toonMap.needsUpdate = true;
+const inkMat = w => { const m = new T.MeshBasicMaterial({ color: 0x3a2430, side: T.BackSide, toneMapped: false }); m.onBeforeCompile = h => { h.vertexShader = h.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = position + normalize(normal) * ${w};`); }; m.customProgramCacheKey = () => 'ink' + w; return m; };
+const INK = inkMat('.0016'), INKH = inkMat('.0009');
 class Actor {
   constructor(gltf){
     this.root = new T.Group(); this.root.add(gltf.scene); this.b = {}; this.rest = {}; this.D = {};
-    gltf.scene.traverse(o => { if (o.isBone) this.b[o.name] = o; if (o.isMesh){ o.castShadow = o.receiveShadow = true; o.frustumCulled = false; if (o.material.map) o.material.map.anisotropy = 4; o.material.side = T.DoubleSide; } });
+    gltf.scene.traverse(o => { if (o.isBone) this.b[o.name] = o; if (o.isMesh){ const n = o.name, m = o.material, soft = /^(skin|hair)/.test(n); o.castShadow = true; o.receiveShadow = !soft; o.frustumCulled = false; if (m.map) m.map.anisotropy = 8; o.material = new T.MeshToonMaterial({ map: m.map, color: m.color, gradientMap: toonMap, vertexColors: !soft, side: T.DoubleSide, toneMapped: false }); } });
+    const skins = []; gltf.scene.traverse(o => { if (o.isSkinnedMesh) skins.push(o); }); this.ink = skins.map(o => { const e = new T.SkinnedMesh(o.geometry, o.name.startsWith('hair') ? INKH : INK); e.bind(o.skeleton, o.bindMatrix); e.frustumCulled = false; e.name = o.name; o.parent.add(e); return e; });
     this.root.updateMatrixWorld(true);
     for (const n in this.b){ const o = this.b[n]; this.rest[n] = { q: o.getWorldQuaternion(Q()), p: o.getWorldPosition(V3()) }; }
     this.topQ = this.b.pelvis.parent.getWorldQuaternion(Q()); for (const n of ORDER) this.D[n] = Q();
@@ -410,7 +414,7 @@ function drawFx(dt, t){
    카메라와 동작 인식
 =================================================================== */
 const video = $('video'), bones = $('bones'), bctx = bones.getContext('2d'), cam = $('cam');
-let detector = null, detKind = 'full', demo = false, facing = 'environment', camAspect = 16 / 9, lastVT = -1, lastDet = 0, seenAt = -9999, cost = 0, costN = 0, fps = 0, swapping = false;
+let detector = null, detKind = 'full', demo = false, facing = db.set.back ? 'environment' : 'user', camAspect = 16 / 9, lastVT = -1, lastDet = 0, seenAt = -9999, cost = 0, costN = 0, fps = 0, swapping = false;
 let pose = null;   // pose.i = 화면 좌표(좌우 반전, 화면비 적용), pose.w = 3D 좌표
 let files = null, MP = null;
 async function makeDetector(kind){
@@ -685,7 +689,7 @@ function demoBody(now){
 const SC = ['home', 'family', 'goals', 'coupon', 'setup', 'ready', 'load']; const show = k => SC.forEach(s => $(s).hidden = s !== k);
 let pending = null;
 function home(){
-  run = null; music(''); turn++; voiceNodes.forEach(n => { try { n.stop(); } catch(e){} }); voiceEnd = 0; clearProps(); $('hud').hidden = $('cam').hidden = $('exit').hidden = $('sound').hidden = true; video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null; screenName = 'home'; resize(); pose = null;
+  run = null; music(''); turn++; voiceNodes.forEach(n => { try { n.stop(); } catch(e){} }); voiceEnd = 0; clearProps(); held = false; $('hold').className = ''; $('hold').textContent = '잠깐 멈춤'; $('hud').hidden = $('cam').hidden = $('exit').hidden = $('hold').hidden = $('skip').hidden = $('sound').hidden = true; video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null; screenName = 'home'; resize(); pose = null;
   $('home').innerHTML = `<div class="top"><h1>우리집 운동장</h1><button data-go="setup">설정</button><button class="teal" data-go="coupon">가족 외식권 ${left()}장</button></div>
   <div class="cards"><button class="card" data-go="fire" style="background-image:url(${url('bg_fire.jpg')})"><b>소방관 출동</b><span>몸풀기 게임</span></button><button class="card" data-go="farm" style="background-image:url(${url('bg_farm.jpg')})"><b>사과 농장</b><span>몸풀기 게임</span></button><button class="card" data-go="family" style="background-image:url(${url('bg_room.jpg')})"><b>가족 홈트레이닝</b><span>다 함께 하고 외식권 받기</span></button></div><small id="ver">버전 ${VER}</small>`;
   show('home'); stage('room').then(() => { if (screenName === 'home') WHO.forEach((k, i) => { const a = actors[k]; if (a){ a.dress('cas'); a.root.visible = true; a.x = undefined; } }); }).catch(fail);
@@ -725,7 +729,7 @@ function useCoupon(n = 1){
 }
 function setup(){
   screenName = 'setup'; const d = db.set, two = (k, on, a = '켜기', b = '끄기') => `<div class="seg"><button data-set="${k}|1" class="${on ? 'on' : ''}">${a}</button><button data-set="${k}|0" class="${on ? '' : 'on'}">${b}</button></div>`;
-  $('setup').innerHTML = `<div class="top"><button data-go="home">← 처음으로</button><h1>설정</h1></div><div class="box"><div class="sw"><span>배경음악</span>${two('music', d.music)}</div><div class="sw"><span>음성 안내<small>개수 세기, 차례 알림</small></span>${two('voice', d.voice)}</div><div class="sw"><span>카메라<small>보통은 뒷면을 써요</small></span>${two('cam', facing !== 'user', '뒷면', '앞면')}</div></div>
+  $('setup').innerHTML = `<div class="top"><button data-go="home">← 처음으로</button><h1>설정</h1></div><div class="box"><div class="sw"><span>배경음악</span>${two('music', d.music)}</div><div class="sw"><span>음성 안내<small>개수 세기, 차례 알림</small></span>${two('voice', d.voice)}</div><div class="sw"><span>카메라<small>화면 쪽 카메라를 쓰면 화면을 보며 조작할 수 있어요</small></span>${two('cam', facing === 'user', '화면 쪽', '뒷면')}</div></div>
   <div class="box"><b>가족 이름</b><div class="fam">${WHO.map(k => `<label style="display:flex;align-items:center;gap:8px"><span style="flex:none">${face(k).replace('<img', '<img style="width:44px;height:44px;border-radius:50%"')}</span><input value="${esc(db.acc[k].name)}" data-name="${k}" maxlength="8" style="width:100%;min-width:0;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:18px;user-select:text;-webkit-user-select:text"></label>`).join('')}</div></div>
   <div class="box"><b>기록 보관</b><span class="note">운동 기록은 이 스마트폰에만 저장돼요. 인터넷 기록을 지우기 전에 꼭 저장해 두세요.</span><div style="display:flex;gap:10px"><button id="bk">파일로 저장하기</button><button id="rs">저장한 파일 불러오기</button><input type="file" id="rf" accept=".json,application/json" hidden></div></div>`;
   show('setup');
@@ -744,9 +748,9 @@ function editDay(k, d){
 function ready(g){
   getClip('voice.mp3').catch(() => {}); getClip(`music_${g.train ? 'train' : g.name}.mp3`).catch(() => {});
   pending = g; const train = g.train, n = train ? '가족 홈트레이닝' : g.name === 'fire' ? '소방관 출동' : '사과 농장';
-  const I1 = '<svg viewBox="0 0 92 66" fill="none" stroke="#ffd75a" stroke-width="3"><rect x="22" y="6" width="64" height="40" rx="3"/><path d="M42 54h24"/><rect x="4" y="32" width="26" height="15" rx="3" fill="#ffd75a" stroke="none"/><path d="M12 24a9 9 0 0 1 9-9"/></svg>', I2 = '<svg viewBox="0 0 92 66" fill="none" stroke="#ffd75a" stroke-width="3"><rect x="4" y="6" width="54" height="36" rx="3"/><path d="M20 52h22"/><rect x="64" y="26" width="26" height="16" rx="3" fill="#ffd75a" stroke="none"/><circle cx="84" cy="31" r="2.6" fill="#14202b" stroke="none"/><path d="M62 47h30"/></svg>', I3 = '<svg viewBox="0 0 92 66" fill="none" stroke="#ffd75a" stroke-width="3" stroke-linecap="round"><rect x="3" y="28" width="20" height="13" rx="2" fill="#ffd75a" stroke="none"/><path d="M29 35h32M34 30l-5 5 5 5M56 30l5 5-5 5"/><circle cx="77" cy="13" r="6"/><path d="M77 20v20M77 25l-8 9M77 25l8 9M77 40l-7 18M77 40l7 18"/></svg>';
+  const I1 = '<svg viewBox="0 0 92 66" fill="none" stroke="#ffd75a" stroke-width="3"><rect x="22" y="6" width="64" height="40" rx="3"/><path d="M42 54h24"/><rect x="4" y="32" width="26" height="15" rx="3" fill="#ffd75a" stroke="none"/><path d="M12 24a9 9 0 0 1 9-9"/></svg>', I2 = '<svg viewBox="0 0 92 66" fill="none" stroke="#ffd75a" stroke-width="3"><rect x="14" y="3" width="64" height="38" rx="3"/><rect x="27" y="39" width="38" height="21" rx="4" fill="#ffd75a" stroke="#14202b"/><circle cx="32.5" cy="49.5" r="2.4" fill="#14202b" stroke="none"/><path d="M12 63h68"/></svg>', I3 = '<svg viewBox="0 0 92 66" fill="none" stroke="#ffd75a" stroke-width="3" stroke-linecap="round"><rect x="3" y="28" width="20" height="13" rx="2" fill="#ffd75a" stroke="none"/><path d="M29 35h32M34 30l-5 5 5 5M56 30l5 5-5 5"/><circle cx="77" cy="13" r="6"/><path d="M77 20v20M77 25l-8 9M77 25l8 9M77 40l-7 18M77 40l7 18"/></svg>';
   $('ready').innerHTML = `<div class="top"><button data-go="${train ? 'family' : 'home'}">← 뒤로</button><h1>${n}</h1><button data-sound="1">소리 들어보기</button><button data-start="demo">구경하기</button></div>
-  <div class="steps"><div>${I1}<b>1.</b> 폰 화면을<br>TV에 연결해요</div><div>${I2}<b>2.</b> 폰을 TV 옆에 가로로 세워요<br>(뒷면 카메라가 나를 보게)</div><div>${I3}<b>3.</b> 세 걸음(2.5m) 물러나<br>온몸이 보이게 서요</div></div><div id="msg" role="status">${train ? '기다리는 가족은 카메라에 안 보이는 곳에 있어 주세요' : ''}</div>
+  <div class="steps"><div>${I1}<b>1.</b> 폰 화면을<br>TV에 연결해요</div><div>${I2}<b>2.</b> 폰을 TV 앞에 가로로 세워요<br>(${facing === 'user' ? '화면이' : '뒷면 카메라가'} 나를 보게)</div><div>${I3}<b>3.</b> 세 걸음(2.5m) 물러나<br>온몸이 보이게 서요</div></div><div id="msg" role="status">${train ? '기다리는 가족은 카메라에 안 보이는 곳에 있어 주세요' : ''}</div>
   <div class="bot"><div class="chips">${train ? `<span>누가 할까요?</span>${WHO.map(k => `<button data-join="${k}" class="${g.train.includes(k) ? 'on' : ''}">${face(k)}${esc(db.acc[k].name)}</button>`).join('')}` : `<span>누가 할까요?</span>${WHO.map(k => `<button data-c="${k}" class="${db.set.char === k ? 'on' : ''}">${face(k)}${esc(db.acc[k].name)}</button>`).join('')}`}</div><button class="go big" data-start="cam">시작하기</button></div>`;
   show('ready');
 }
@@ -762,7 +766,7 @@ async function start(useCam){
   } catch(e){ console.error(e); $('cam').hidden = true; video.srcObject?.getTracks().forEach(t => t.stop()); msg(ERR[e?.name] || (/\.dat$/.test(e?.message) ? `${e.message} 파일을 찾지 못했습니다. index.html과 같은 폴더에 올려주세요.` : '동작 인식을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.')); }
   bs.forEach(b => b.disabled = false);
 }
-async function enter(k, dress, bg){ const a = await actor(k); await stage(bg); clearProps(); for (const n in actors) actors[n].root.visible = false; a.dress(dress); a.root.visible = true; a.x = undefined; me = a; SC.forEach(s => $(s).hidden = true); $('hud').hidden = $('exit').hidden = false; $('cam').hidden = demo; screenName = 'play'; zoomIn = 1; resize(); hud(); }
+async function enter(k, dress, bg){ const a = await actor(k); await stage(bg); clearProps(); for (const n in actors) actors[n].root.visible = false; a.dress(dress); a.root.visible = true; a.x = undefined; me = a; SC.forEach(s => $(s).hidden = true); $('hud').hidden = $('exit').hidden = $('hold').hidden = false; $('cam').hidden = demo; screenName = 'play'; zoomIn = 1; resize(); hud(); }
 async function startGame(n){ await enter(db.set.char, n === 'fire' ? 'fire' : 'cas', n); run = n === 'fire' ? new FireGame() : new FarmGame(); music(run.song); say('카메라 앞에 서주세요'); }
 async function startTrain(ks){ run = null; await Promise.all(ks.map(actor)); await enter(ks[0], 'cas', 'room'); run = new Train(ks); music('train'); }
 document.addEventListener('pointerup', audioOn); document.addEventListener('touchend', audioOn);
@@ -776,11 +780,13 @@ document.addEventListener('click', e => {
   else if (d.join){ const w = pending.train, k = d.join, has = w.includes(k); if (has && w.length === 1) return; if (!has && !EXK.some(x => db.acc[k].goal[x] > 0)) return ask('이 가족의 한 세트 개수를 먼저 입력해 주세요.', [['확인']]); pending.train = WHO.filter(x => x === k ? !has : w.includes(x)); b.classList.toggle('on', !has); }
   else if (d.sets){ db.set.sets = +d.sets; save(); goals(); }
   else if (d.lv){ const [k, v] = d.lv.split('|'); db.acc[k].level = +v; save(); goals(); }
-  else if (d.set){ const [k, v] = d.set.split('|'); if (k === 'cam') facing = +v ? 'environment' : 'user'; else { db.set[k] = !!+v; save(); level(); } setup(); }
+  else if (d.set){ const [k, v] = d.set.split('|'); if (k === 'cam'){ db.set.back = !+v; facing = db.set.back ? 'environment' : 'user'; save(); } else { db.set[k] = !!+v; save(); level(); } setup(); }
   else if (d.use) useCoupon();
   else if (d.sound) soundTest();
   else if (d.start) start(d.start === 'cam');
   else if (d.undo){ const u = db.use.find(u => u.id === d.undo); ask(`${md(u.date)} ${u.n}장 사용을 취소하고 외식권을 되돌릴까요?`, [['아니요'], ['되돌리기', () => { db.use = db.use.filter(x => x !== u); save(); coupon(); }, 'teal']]); }
+  else if (b.id === 'hold'){ held = !held; b.classList.toggle('on', held); b.textContent = held ? '계속하기' : '잠깐 멈춤'; if (ac) held ? ac.suspend() : ac.resume(); }
+  else if (b.id === 'skip'){ if (run instanceof Train && run.ph === 'swap') run.t = run.wait; b.hidden = true; }
   else if (b.id === 'exit'){ const t = run instanceof Train; home(); if (t) family(); }
   else if (b.id === 'bk'){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db)], { type: 'application/json' })); a.download = `family-gym-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
   else if (b.id === 'rs') $('rf').click();
@@ -791,8 +797,8 @@ document.addEventListener('change', async e => {
   else if (d.goal){ const [k, x] = d.goal.split('|'); db.acc[k].goal[x] = clamp(parseInt(t.value) || 0, 0, 99); t.value = db.acc[k].goal[x]; save(); }
   else if (t.id === 'rf' && t.files[0]){ try { const s = JSON.parse(await t.files[0].text()); if (!WHO.every(k => s.acc?.[k]?.goal && s.acc[k].days && s.acc[k].ex && s.acc[k].start) || !Array.isArray(s.use)) throw 0; ask('지금 기록을 백업 내용으로 바꿀까요?', [['아니요'], ['바꾸기', () => { db = { ...blank(), ...s }; save(); setup(); }, 'teal']]); } catch(_){ ask('이 게임의 백업 파일이 아니에요.', [['확인']]); } t.value = ''; }
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ ac?.resume?.(); if (run){ awake(); if (!demo) video.play().catch(() => {}); } } else ac?.suspend?.(); });
-window.addEventListener('focus', () => { if (ac && ac.state !== 'running') ac.resume().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ if (!held) ac?.resume?.(); if (run){ awake(); if (!demo) video.play().catch(() => {}); } } else ac?.suspend?.(); });
+window.addEventListener('focus', () => { if (ac && !held && ac.state !== 'running') ac.resume().catch(() => {}); });
 function fail(e){ console.error(e); show('load'); $('load').textContent = /\.dat$/.test(e?.message) ? `${e.message} 파일을 찾지 못했습니다. index.html과 같은 폴더에 올려주세요.` : '화면을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.'; }
 
 /* ===== 반복 ===== */
@@ -800,7 +806,7 @@ let last = 0, slow = 0;
 function frame(now){
   requestAnimationFrame(frame); const raw = (now - last) / 1000, dt = clamp(raw, .001, .1); last = now;
   if (screenName === 'play'){
-    if (run){ try { detect(now); } catch(e){ console.error(e); } if (run) run.step(dt, now); $('fps').textContent = demo ? '' : `인식 ${Math.round(fps)}회/초`; }
+    if (run && !held){ try { detect(now); } catch(e){ console.error(e); } if (run) run.step(dt, now); $('skip').hidden = !(run instanceof Train && run.ph === 'swap' && run.wait > 2); $('fps').textContent = demo ? '' : `인식 ${Math.round(fps)}회/초`; }
     slow = slow * .97 + raw * .03; if (slow > .05 && ratio > .9){ ratio = Math.max(.9, ratio - .25); slow = .03; resize(); }   // 느리면 해상도를 자동으로 낮춤
   } else if (screenName === 'home') WHO.forEach((k, i) => { const a = actors[k]; if (a?.root.visible){ const p = idle(now / 1000, i * 2); p.x = (i - 1) * .82; p.yaw = (1 - i) * .16; a.pose(p, dt); } });
   else return;
