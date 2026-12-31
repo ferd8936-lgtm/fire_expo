@@ -65,11 +65,11 @@ button:disabled{opacity:.45}
 .li{display:flex;align-items:center;gap:12px;font-size:17px;border-bottom:1px solid var(--line);padding:7px 0;flex-wrap:wrap}.li:last-child{border:0}.li span{flex:1}
 .sw{display:grid;grid-template-columns:1fr 260px;align-items:center;gap:12px;font-size:20px;font-weight:700}.sw small{display:block;font-size:15px;font-weight:400;color:#56606b}
 .quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.quick button{min-height:48px;font-size:18px}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.steps div{background:rgba(255,255,255,.12);border-radius:16px;padding:12px;text-align:center;font-size:min(5vh,18px);line-height:1.4}.steps svg{width:min(23vh,92px);height:min(17vh,66px);display:block;margin:0 auto 6px}
-.chips{display:flex;gap:10px;align-items:center;font-size:19px}.chips button{background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;gap:8px;padding:4px 14px 4px 5px;font-size:19px}.chips img{width:40px;height:40px;border-radius:50%;opacity:.5}.chips button.on{background:var(--gold);color:var(--ink);font-weight:700}.chips .on img{opacity:1}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:68%}#msg{width:68%}.steps div{background:rgba(12,24,32,.62);border-radius:16px;padding:12px;text-align:center;font-size:min(5vh,18px);line-height:1.4}.steps svg{width:min(23vh,92px);height:min(17vh,66px);display:block;margin:0 auto 6px}
+#pick{display:flex;gap:10px}.chips{display:flex;gap:10px;align-items:center;font-size:19px}.chips button{background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;gap:8px;padding:4px 14px 4px 5px;font-size:19px}.chips img{width:40px;height:40px;border-radius:50%;opacity:.5}.chips button.on{background:var(--gold);color:var(--ink);font-weight:700}.chips .on img{opacity:1}
 dialog{margin:auto;border:0;border-radius:14px;padding:18px;width:min(560px,90vw);max-height:94vh;overflow:auto;background:#fff;color:var(--ink);font-size:19px;line-height:1.5}dialog button{min-height:50px;font-size:18px}dialog::backdrop{background:rgba(0,0,0,.55)}dialog input{width:100%;height:50px;font-size:18px;border:1px solid var(--line);border-radius:8px;padding:0 10px;margin:10px 0;user-select:text;-webkit-user-select:text}dialog .btn{position:sticky;bottom:-18px;background:#fff;padding:8px 0;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
 /* 준비, 안내 */
-#ready{background:rgba(8,16,22,.8);display:flex;flex-direction:column;justify-content:space-between;gap:10px}#ready .top h1{margin:0}button.hot{background:var(--gold);font-weight:700}#ready .bot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}#ready .bot>div{display:flex;gap:10px;align-items:center}
+#ready{background:linear-gradient(90deg,rgba(8,16,22,.78) 60%,rgba(8,16,22,.12) 78%);display:flex;flex-direction:column;justify-content:space-between;gap:10px}#ready .top h1{margin:0}button.hot{background:var(--gold);font-weight:700}#ready .bot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}#ready .bot>div{display:flex;gap:10px;align-items:center}
 #ready h1{font-size:min(8vh,32px);color:var(--gold);margin-bottom:8px}#ready ol{padding-left:1.3em;font-size:min(4.7vh,19px);line-height:1.75}
 #ready .side{display:flex;flex-direction:column;gap:8px;min-width:210px}#ready .go{font-size:24px;padding:16px}
 #msg{color:#ffc3b5;font-size:17px;line-height:1.4;min-height:24px;text-align:center}
@@ -139,7 +139,7 @@ const LIB = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
 const MODEL = k => `https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${k}/float16/1/pose_landmarker_${k}.task`;
 const $ = id => document.getElementById(id);
 /* 캐릭터, 배경, 소리가 모두 들어 있는 파일 */
-const VER = '5.1', PACK = 'game5.dat', files_ = {}, urls = {};
+const VER = '5.2', PACK = 'game5.dat', files_ = {}, urls = {};
 async function loadPack(tick){
   const r = await fetch(PACK).catch(() => null); if (!r || !r.ok) throw new Error(PACK);
   const total = +r.headers.get('content-length') || 10355382, rd = r.body.getReader(), parts = []; let got = 0;
@@ -297,9 +297,9 @@ const rim = new T.DirectionalLight(0xffffff, 1); scene.add(rim);
 const fill = new T.DirectionalLight(0xffffff, 1); fill.position.set(.6, 1.0, 5); const sky = new T.HemisphereLight(0xffffff, 0xf0e4dc, 1); scene.add(fill, sky);
 let held = false, zoomIn = 1, screenName = 'home', ratio = Math.min(devicePixelRatio || 1, 1.75);
 function resize(){
-  if (screenName === 'home') camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .10, innerWidth, innerHeight); else if (zoomIn > 1){ const z = zoomIn; camera.setViewOffset(innerWidth * z, innerHeight * z, innerWidth * (z - 1) / 2, innerHeight * (z - 1) * .78, innerWidth, innerHeight); } else camera.clearViewOffset();
+  if (screenName === 'home') camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .10, innerWidth, innerHeight); else if (screenName === 'ready') camera.setViewOffset(innerWidth, innerHeight, -innerWidth * .335, 0, innerWidth, innerHeight); else if (zoomIn > 1){ const z = zoomIn; camera.setViewOffset(innerWidth * z, innerHeight * z, innerWidth * (z - 1) / 2, innerHeight * (z - 1) * .78, innerWidth, innerHeight); } else camera.clearViewOffset();
   renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  const h = 2 * 30 * Math.tan(T.MathUtils.degToRad(16)); backdrop.position.y = screenName === 'home' ? -h * .10 : 0; const k = Math.max(1, camera.aspect / 2.2); backdrop.scale.set(h * 2.2 * k, h * k, 1);
+  const h = 2 * 30 * Math.tan(T.MathUtils.degToRad(16)); backdrop.position.y = screenName === 'home' ? -h * .10 : 0; backdrop.position.x = screenName === 'ready' ? -h * camera.aspect * .335 : 0; const k = Math.max(1, camera.aspect / 2.2); backdrop.scale.set(h * 2.2 * k, h * k, 1);
 }
 addEventListener('resize', resize); resize();
 const texLoad = new T.TextureLoader(), pm = new T.PMREMGenerator(renderer), stageCache = {};
@@ -763,13 +763,31 @@ function editDay(k, d){
   const form = (warn = '') => ask(`<b>${nm}</b><br>왜 못 하나요?<div class="quick">${['야근', '출장', '몸이 아픔', '가족 행사'].map(x => `<button data-fill="${x}">${x}</button>`).join('')}</div><input maxlength="30" placeholder="다른 이유를 적어주세요">${warn}`, [['취소'], ['패스하기', v => { if (!v?.trim()) return setTimeout(() => form('<span style="color:var(--red)">이유를 고르거나 적어주세요.</span>'), 0); a.ex[d] = v.trim(); save(); redraw(); }, 'teal']]);
   form();
 }
+/* 누가 할지 고르기: 누른 사람이 그대로 선택되고, 뒤의 캐릭터도 같이 바뀜 */
+function picks(){
+  const t = pending.train, all = t && t.length === pending.all.length && t.length > 1, chosen = t || [db.set.char];
+  $('who').textContent = '누가 할까요?';
+  $('pick').innerHTML = (t && pending.all.length > 1 ? `<button data-join="all" class="${all ? 'on' : ''}" style="padding:4px 16px">다 함께</button>` : '') + WHO.map(k => `<button ${t ? 'data-join' : 'data-c'}="${k}" class="${!all && chosen.includes(k) ? 'on' : ''}">${face(k)}${esc(db.acc[k].name)}</button>`).join('');
+  if (t) $('msg').textContent = (t.length > 1 ? t.map(k => db.acc[k].name).join(' → ') + ' 순서로 해요' : db.acc[t[0]].name + ' 혼자 해요') + ' · 기다리는 가족은 카메라 밖에 있어요';
+  for (const k in actors){ const a = actors[k]; a.dress(!t && pending.name === 'fire' ? 'fire' : 'cas'); a.root.visible = chosen.includes(k); a.x = undefined; }
+}
+function join(k){
+  const w = pending.train, all = w.length === pending.all.length && w.length > 1;
+  if (k !== 'all' && !EXK.some(x => db.acc[k].goal[x] > 0)) return ask('이 가족의 운동 횟수를 먼저 정해 주세요.', [['확인']]);
+  if (k === 'all') pending.train = [...pending.all];
+  else if (all) pending.train = [k];                                   // 다 함께에서 한 명을 누르면 그 사람만
+  else if (w.includes(k)){ if (w.length > 1) pending.train = w.filter(x => x !== k); }
+  else pending.train = WHO.filter(x => x === k || w.includes(x));      // 한 명 더 누르면 추가
+  picks();
+}
 function ready(g){
   getClip('voice.mp3').catch(() => {}); getClip(`music_${g.train ? 'train' : g.name}.mp3`).catch(() => {});
   pending = g; const train = g.train, n = train ? '가족 홈트레이닝' : g.name === 'fire' ? '소방관 출동' : '사과 농장';
   const I1 = '<svg viewBox="0 0 92 66" fill="none" stroke="#ffd75a" stroke-width="3"><rect x="22" y="6" width="64" height="40" rx="3"/><path d="M42 54h24"/><rect x="4" y="32" width="26" height="15" rx="3" fill="#ffd75a" stroke="none"/><path d="M12 24a9 9 0 0 1 9-9"/></svg>', I2 = '<svg viewBox="0 0 92 66" fill="none" stroke="#ffd75a" stroke-width="3"><rect x="14" y="3" width="64" height="38" rx="3"/><rect x="27" y="39" width="38" height="21" rx="4" fill="#ffd75a" stroke="#14202b"/><circle cx="32.5" cy="49.5" r="2.4" fill="#14202b" stroke="none"/><path d="M12 63h68"/></svg>', I3 = '<svg viewBox="0 0 92 66" fill="none" stroke="#ffd75a" stroke-width="3" stroke-linecap="round"><rect x="3" y="28" width="20" height="13" rx="2" fill="#ffd75a" stroke="none"/><path d="M29 35h32M34 30l-5 5 5 5M56 30l5 5-5 5"/><circle cx="77" cy="13" r="6"/><path d="M77 20v20M77 25l-8 9M77 25l8 9M77 40l-7 18M77 40l7 18"/></svg>';
   $('ready').innerHTML = `<div class="top"><button data-go="${train ? 'family' : 'home'}">← 뒤로</button><h1>${n}</h1><button data-sound="1" class="${db.set.heard ? '' : 'hot'}">소리 들어보기</button><button data-start="demo">구경하기</button></div>
-  <div class="steps"><div>${I1}<b>1.</b> 폰 화면을<br>TV에 연결해요</div><div>${I2}<b>2.</b> 폰을 TV 앞에 가로로 세워요<br>(${facing === 'user' ? '화면이' : '뒷면 카메라가'} 나를 보게)</div><div>${I3}<b>3.</b> 세 걸음(2.5m) 물러나<br>온몸이 보이게 서요</div></div><div id="msg" role="status">${train ? '기다리는 가족은 카메라에 안 보이는 곳에 있어 주세요' : ''}</div>
-  <div class="bot"><div class="chips">${train ? `<span>누가 할까요?</span>${WHO.map(k => `<button data-join="${k}" class="${g.train.includes(k) ? 'on' : ''}">${face(k)}${esc(db.acc[k].name)}</button>`).join('')}` : `<span>누가 할까요?</span>${WHO.map(k => `<button data-c="${k}" class="${db.set.char === k ? 'on' : ''}">${face(k)}${esc(db.acc[k].name)}</button>`).join('')}`}</div><button class="go big" data-start="cam">시작하기</button></div>`;
+  <div class="steps"><div>${I1}<b>1.</b> 폰 화면을<br>TV에 연결해요</div><div>${I2}<b>2.</b> 폰을 TV 앞에<br>가로로 세워요<br>(${facing === 'user' ? '화면이' : '뒷면 카메라가'} 나를 보게)</div><div>${I3}<b>3.</b> 세 걸음(2.5m) 물러나<br>온몸이 보이게 서요</div></div><div id="msg" role="status">${train ? '기다리는 가족은 카메라에 안 보이는 곳에 있어 주세요' : ''}</div>
+  <div class="bot"><div class="chips"><span id="who"></span><span id="pick"></span></div><button class="go big" data-start="cam">시작하기</button></div>`;
+  g.all = train ? [...train] : null; screenName = 'ready'; zoomIn = 1; resize(); picks();
   show('ready');
 }
 const ERR = { NoHttps: '카메라는 https 주소에서만 켜집니다. GitHub Pages 주소로 접속해 주세요.', NotAllowedError: '카메라가 차단되어 있습니다. 브라우저 설정에서 이 사이트의 카메라를 허용해 주세요.', NotFoundError: '카메라를 찾지 못했습니다.', NotReadableError: '다른 앱이 카메라를 쓰고 있습니다. 그 앱을 닫고 다시 눌러 주세요.' };
@@ -790,12 +808,12 @@ async function startTrain(ks){ run = null; await Promise.all(ks.map(actor)); awa
 document.addEventListener('pointerup', audioOn); document.addEventListener('touchend', audioOn);
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.c){ db.set.char = d.c; save(); document.querySelectorAll('[data-c]').forEach(x => x.classList.toggle('on', x === b)); }
+  if (d.c){ db.set.char = d.c; save(); picks(); }
   else if (d.go) ({ home, family, coupon, goals, setup, fire: () => ready({ name: 'fire' }), farm: () => ready({ name: 'farm' }) })[d.go]();
   else if (d.day) editDay(...d.day.split('|'));
   else if (d.st){ const [k, x, v] = d.st.split('|'); db.acc[k].goal[x] = clamp(db.acc[k].goal[x] + +v, 0, 99); save(); document.querySelector(`[data-goal="${k}|${x}"]`).value = db.acc[k].goal[x]; }
   else if (d.train){ const ok = WHO.filter(k => EXK.some(x => db.acc[k].goal[x] > 0)), w = waiting(today()).filter(k => ok.includes(k)); if (!ok.length) goals(); else ready({ train: w.length ? w : ok }); }
-  else if (d.join){ const w = pending.train, k = d.join, has = w.includes(k); if (has && w.length === 1) return; if (!has && !EXK.some(x => db.acc[k].goal[x] > 0)) return ask('이 가족의 한 세트 개수를 먼저 입력해 주세요.', [['확인']]); pending.train = WHO.filter(x => x === k ? !has : w.includes(x)); b.classList.toggle('on', !has); }
+  else if (d.join) join(d.join);
   else if (d.sets){ db.set.sets = +d.sets; save(); goals(); }
   else if (d.lv){ const [k, v] = d.lv.split('|'); db.acc[k].level = +v; save(); goals(); }
   else if (d.set){ const [k, v] = d.set.split('|'); if (k === 'cam'){ db.set.back = !+v; facing = db.set.back ? 'environment' : 'user'; save(); } else { db.set[k] = !!+v; save(); level(); } setup(); }
@@ -826,6 +844,7 @@ function frame(now){
   if (screenName === 'play'){
     if (run && !held){ try { detect(now); } catch(e){ console.error(e); } if (run) run.step(dt, now); $('skip').hidden = !(run instanceof Train && run.ph === 'swap' && run.wait > 2); $('fps').textContent = demo ? '' : `인식 ${Math.round(fps)}회/초`; }
     slow = slow * .97 + raw * .03; if (slow > .05 && ratio > .9){ ratio = Math.max(.9, ratio - .25); slow = .03; resize(); }   // 느리면 해상도를 자동으로 낮춤
+  } else if (screenName === 'ready'){ const on = WHO.filter(k => actors[k]?.root.visible); on.forEach((k, i) => { const p = idle(now / 1000, i * 2); p.x = (i - (on.length - 1) / 2) * .78; actors[k].pose(p, dt); });
   } else if (screenName === 'home') WHO.forEach((k, i) => { const a = actors[k]; if (a?.root.visible){ const p = idle(now / 1000, i * 2); p.x = (i - 1) * .82; p.yaw = (1 - i) * .16; a.pose(p, dt); } });
   else return;
   drawFx(dt, now / 1000); renderer.render(scene, camera);
