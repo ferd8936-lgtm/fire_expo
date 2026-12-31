@@ -69,7 +69,7 @@ button:disabled{opacity:.45}
 .chips{display:flex;gap:10px;align-items:center;font-size:19px}.chips button{background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;gap:8px;padding:4px 14px 4px 5px;font-size:19px}.chips img{width:40px;height:40px;border-radius:50%;opacity:.5}.chips button.on{background:var(--gold);color:var(--ink);font-weight:700}.chips .on img{opacity:1}
 dialog{margin:auto;border:0;border-radius:14px;padding:18px;width:min(560px,90vw);max-height:94vh;overflow:auto;background:#fff;color:var(--ink);font-size:19px;line-height:1.5}dialog button{min-height:50px;font-size:18px}dialog::backdrop{background:rgba(0,0,0,.55)}dialog input{width:100%;height:50px;font-size:18px;border:1px solid var(--line);border-radius:8px;padding:0 10px;margin:10px 0;user-select:text;-webkit-user-select:text}dialog .btn{position:sticky;bottom:-18px;background:#fff;padding:8px 0;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
 /* 준비, 안내 */
-#ready{background:rgba(8,16,22,.8);display:flex;flex-direction:column;justify-content:space-between;gap:10px}#ready .top h1{margin:0}#ready .bot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}#ready .bot>div{display:flex;gap:10px;align-items:center}
+#ready{background:rgba(8,16,22,.8);display:flex;flex-direction:column;justify-content:space-between;gap:10px}#ready .top h1{margin:0}button.hot{background:var(--gold);font-weight:700}#ready .bot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}#ready .bot>div{display:flex;gap:10px;align-items:center}
 #ready h1{font-size:min(8vh,32px);color:var(--gold);margin-bottom:8px}#ready ol{padding-left:1.3em;font-size:min(4.7vh,19px);line-height:1.75}
 #ready .side{display:flex;flex-direction:column;gap:8px;min-width:210px}#ready .go{font-size:24px;padding:16px}
 #msg{color:#ffc3b5;font-size:17px;line-height:1.4;min-height:24px;text-align:center}
@@ -139,7 +139,7 @@ const LIB = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
 const MODEL = k => `https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${k}/float16/1/pose_landmarker_${k}.task`;
 const $ = id => document.getElementById(id);
 /* 캐릭터, 배경, 소리가 모두 들어 있는 파일 */
-const VER = 5, PACK = 'game5.dat', files_ = {}, urls = {};
+const VER = '5.1', PACK = 'game5.dat', files_ = {}, urls = {};
 async function loadPack(tick){
   const r = await fetch(PACK).catch(() => null); if (!r || !r.ok) throw new Error(PACK);
   const total = +r.headers.get('content-length') || 10355382, rd = r.body.getReader(), parts = []; let got = 0;
@@ -147,7 +147,7 @@ async function loadPack(tick){
   const raw = await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(raw).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, n)));
   let o = 4 + n; for (const [name, len] of head){ files_[name] = raw.slice(o, o + len); o += len; }
 }
-const url = f => urls[f] ||= URL.createObjectURL(new Blob([files_[f]], { type: /jpg$/.test(f) ? 'image/jpeg' : 'application/octet-stream' }));
+const url = f => urls[f] ||= URL.createObjectURL(new Blob([files_[f]], { type: /jpg$/.test(f) ? 'image/jpeg' : /mp3$/.test(f) ? 'audio/mpeg' : 'application/octet-stream' }));
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a, b, t) => a + (b - a) * t;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -205,8 +205,19 @@ const waiting = d => WHO.filter(k => !['done', 'ex'].includes(dayState(db.acc[k]
 const VOICE = {"하나": [0.0, 0.291], "둘": [0.411, 0.397], "셋": [0.928, 0.319], "넷": [1.366, 0.294], "다섯": [1.781, 0.39], "여섯": [2.29, 0.405], "일곱": [2.815, 0.468], "여덟": [3.403, 0.506], "아홉": [4.029, 0.483], "열": [129.669, 0.525], "열하나": [5.184, 0.556], "열둘": [5.86, 0.522], "열셋": [6.502, 0.511], "열넷": [7.133, 0.544], "열다섯": [7.797, 0.537], "열여섯": [8.454, 0.589], "열일곱": [9.164, 0.609], "열여덟": [9.893, 0.733], "열아홉": [10.747, 0.436], "스물": [11.302, 0.569], "스물하나": [11.991, 0.605], "스물둘": [12.716, 0.608], "스물셋": [13.444, 0.646], "스물넷": [14.21, 0.432], "스물다섯": [14.763, 0.703], "스물여섯": [15.586, 0.641], "스물일곱": [16.347, 0.71], "스물여덟": [17.177, 0.765], "스물아홉": [18.062, 0.683], "서른": [18.865, 0.485], "서른하나": [19.47, 0.642], "서른둘": [20.232, 0.682], "서른셋": [21.034, 0.572], "서른넷": [21.726, 0.511], "서른다섯": [22.357, 0.679], "서른여섯": [23.155, 0.65], "서른일곱": [23.926, 0.621], "서른여덟": [24.667, 0.716], "서른아홉": [25.503, 0.535], "마흔": [26.158, 0.581], "마흔하나": [26.859, 0.698], "마흔둘": [27.677, 0.618], "마흔셋": [28.415, 0.621], "마흔넷": [29.156, 0.64], "마흔다섯": [29.916, 0.658], "마흔여섯": [30.694, 0.584], "마흔일곱": [31.398, 0.65], "마흔여덟": [32.168, 0.714], "마흔아홉": [33.002, 0.6], "쉰": [33.722, 0.362], "쉰하나": [34.204, 0.628], "쉰둘": [34.952, 0.559], "쉰셋": [35.631, 0.536], "쉰넷": [36.288, 0.549], "쉰다섯": [36.956, 0.627], "쉰여섯": [37.703, 0.675], "쉰일곱": [38.497, 0.412], "쉰여덟": [39.029, 0.661], "쉰아홉": [39.811, 0.532], "예순": [40.463, 0.544], "예순하나": [41.127, 0.623], "예순둘": [41.871, 0.717], "예순셋": [42.708, 0.664], "예순넷": [43.492, 0.614], "예순다섯": [44.227, 0.694], "예순여섯": [45.04, 0.663], "예순일곱": [45.824, 0.68], "예순여덟": [46.623, 0.782], "예순아홉": [47.525, 0.682], "일흔": [48.327, 0.499], "일흔하나": [48.946, 0.677], "일흔둘": [49.743, 0.705], "일흔셋": [50.568, 0.531], "일흔넷": [51.22, 0.501], "일흔다섯": [51.84, 0.581], "일흔여섯": [52.541, 0.616], "일흔일곱": [53.277, 0.548], "일흔여덟": [53.945, 0.741], "일흔아홉": [54.805, 0.571], "여든": [55.497, 0.519], "여든하나": [56.136, 0.603], "여든둘": [56.859, 0.478], "여든셋": [57.457, 0.611], "여든넷": [58.188, 0.496], "여든다섯": [58.804, 0.75], "여든여섯": [59.674, 0.735], "여든일곱": [60.53, 0.611], "여든여덟": [61.261, 0.725], "여든아홉": [62.106, 0.598], "아흔": [62.825, 0.524], "아흔하나": [63.468, 0.654], "아흔둘": [64.243, 0.644], "아흔셋": [65.007, 0.579], "아흔넷": [65.706, 0.465], "아흔다섯": [66.291, 0.662], "아흔여섯": [67.074, 0.568], "아흔일곱": [67.761, 0.685], "아흔여덟": [68.566, 0.739], "아흔아홉": [69.425, 0.624], "아빠": [70.169, 0.481], "엄마": [70.77, 0.46], "딸": [71.35, 0.409], "운동을 시작할게요": [71.879, 1.222], "앉았다 일어나기": [73.222, 0.988], "누워서 다리 들기": [74.33, 1.062], "무릎 팔굽혀펴기": [75.512, 1.258], "카메라를 보고 서요": [76.89, 1.065], "TV와 나란히, 등을 대고 누워요": [78.075, 1.85], "TV와 나란히 엎드려 무릎을 바닥에 대요": [80.045, 2.58], "시작!": [82.745, 0.484], "목표 달성!": [83.349, 0.774], "세 개 남았어요": [84.243, 0.935], "오늘 목표를 모두 달성했어요": [85.297, 1.587], "운동 끝! 수고했어요": [87.005, 1.444], "가족 모두 오늘 운동을 완료했어요": [88.569, 1.973], "이번 주 가족 외식권을 받았어요! 축하해요!": [90.662, 3.053], "아직 운동할 가족이 남았어요": [93.835, 1.778], "조금 더 깊이 앉아요": [95.733, 1.146], "무릎을 쭉 펴요": [96.999, 0.999], "다리를 직각까지 더 들어요": [98.118, 1.504], "허리와 엉덩이를 곧게 펴요": [99.742, 1.628], "조금 더 내려가요": [101.49, 0.929], "출동!": [102.539, 0.521], "제자리에서 무릎을 번갈아 높이 들어요": [103.181, 2.324], "불을 꺼요!": [105.625, 0.779], "불꽃 쪽으로 손을 쭉 뻗어요": [106.524, 1.879], "연기다!": [108.523, 0.511], "연기가 내려오면 무릎을 굽혀 몸을 낮춰요": [109.154, 2.617], "몸을 낮춰요!": [111.891, 0.875], "사과를 따요!": [112.885, 0.843], "머리 위 사과로 손을 높이 뻗어요": [113.848, 1.928], "떨어지는 사과를 받아요!": [115.897, 1.218], "옆으로 걸어가 손으로 받아요": [117.234, 1.647], "옆구리를 늘여요!": [130.313, 1.012], "두 손을 머리 위로 들고 옆으로 기울여요": [120.106, 2.251], "오른쪽으로!": [122.478, 0.799], "왼쪽으로!": [123.396, 0.695], "임무 완료! 정말 잘했어요!": [124.211, 2.081], "준비": [126.412, 0.536], "카메라 앞에 서주세요": [127.069, 1.289], "소리가 잘 들리나요?": [128.478, 1.071], "차례예요": [131.445, 0.674], "다음 차례예요": [132.239, 0.841], "첫 번째 세트": [133.2, 0.925], "두 번째 세트": [134.245, 0.883], "세 번째 세트": [135.248, 1.013], "네 번째 세트": [136.38, 0.84], "다섯 번째 세트": [137.34, 0.979], "마지막 세트예요": [138.439, 1.08], "세트 완료!": [139.639, 0.708], "다음 운동으로 넘어가요": [140.467, 1.351], "자리를 바꿔 주세요": [141.938, 1.205], "잠깐 쉬었다가 다시 해요": [143.264, 1.373], "가족 운동을 시작할게요": [144.757, 1.444], "모두 수고했어요": [146.32, 0.943], "오늘은 패스했어요": [147.383, 1.157]}, LOOP = {"fire": 13.91304347826087, "farm": 17.142857142857142, "train": 15};
 let ac, master, musicGain, voiceGain, musicNode = null, musicName = '', voiceEnd = 0, voiceNodes = [], keepAlive;
 const clips = {};
-const getClip = f => clips[f] ||= Promise.resolve().then(() => files_[f].slice(0)).then(b => new Promise((ok, no) => { const c = ac || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100); const p = c.decodeAudioData(b, ok, no); p?.catch?.(no); })).catch(e => { delete clips[f]; throw e; });
+const getClip = f => clips[f] ||= Promise.resolve().then(() => files_[f].slice(0)).then(b => new Promise((ok, no) => { const c = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100); const p = c.decodeAudioData(b, ok, no); p?.catch?.(no); })).catch(e => { delete clips[f]; throw e; });
 function silentWav(){ const n = 8000, b = new DataView(new ArrayBuffer(44 + n)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); b.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); w(36, 'data'); b.setUint32(40, n, true); for (let i = 0; i < n; i++) b.setUint8(44 + i, 128); return URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' })); }
+/* 소리 재생 방식: 'el'은 일반 음악 재생과 같은 방식(안드로이드 기본), 'ctx'는 웹 오디오 방식 */
+let engine = db.set.engine || (/Android/i.test(navigator.userAgent) ? 'el' : 'ctx');
+let mu = null, vo = null, voList = [], voBusy = false, blocked = false; const voUrl = {};
+function elInit(){ if (mu) return; const w = silentWav(); mu = new Audio(w); vo = new Audio(w); mu.loop = true; for (const a of [mu, vo]){ a.setAttribute('playsinline', ''); a.play().catch(() => {}); } vo.onended = vo.onerror = voNext; }
+function cut(buf, c){   // 음성 한 마디를 소리 파일로 잘라냄
+  const sr = buf.sampleRate, a = Math.max(0, Math.floor((c[0] - .01) * sr)), n = Math.min(buf.length - a, Math.ceil((c[1] + .07) * sr)), d = buf.getChannelData(0), b = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, t) => [...t].forEach((x, i) => b.setUint8(o + i, x.charCodeAt(0)));
+  w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, Math.tanh(d[a + i] * 2.2))) * 32000, true); return URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' }));
+}
+function voNext(){ const p = voList.shift(); if (!p){ voBusy = false; level(); return; } voBusy = true; level(); vo.src = voUrl[p]; vo.play().then(() => { blocked = false; soundNote(); }).catch(e => { if (e?.name === 'NotAllowedError'){ blocked = true; soundNote(); } voBusy = false; }); }
+function quiet(){ turn++; voList = []; voBusy = false; vo?.pause(); voiceNodes.forEach(n => { try { n.stop(); } catch(e){} }); voiceNodes = []; voiceEnd = 0; }
 function audioOn(){   // 화면을 누를 때마다 호출해서 소리가 막혀 있으면 다시 켬
   try {
     if (!ac){
@@ -216,10 +227,10 @@ function audioOn(){   // 화면을 누를 때마다 호출해서 소리가 막�
       keepAlive = new Audio(silentWav()); keepAlive.loop = true; keepAlive.setAttribute('playsinline', '');   // 아이폰 무음 스위치에서도 들리게 함
     }
     if (!held && ac.state !== 'running') ac.resume().then(soundNote).catch(() => {});
-    if (keepAlive.paused) keepAlive.play().catch(() => {});
+    if (engine === 'el'){ elInit(); if (musicName && mu.dataset.on && mu.paused && !held && db.set.music) mu.play().then(() => { blocked = false; soundNote(); }).catch(() => {}); } else if (keepAlive.paused) keepAlive.play().catch(() => {});
   } catch(e){ console.error(e); }
 }
-function soundNote(){ const m = $('sound'); if (m) m.hidden = !(screenName === 'play' && !held && ac && ac.state !== 'running'); }
+function soundNote(){ const m = $('sound'); if (m) m.hidden = !(screenName === 'play' && !held && (engine === 'el' ? blocked : ac && ac.state !== 'running')); }
 function beep(f, len = .12, type = 'triangle', vol = .22, when = 0){
   if (!ac) return;
   const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + when;
@@ -228,6 +239,7 @@ function beep(f, len = .12, type = 'triangle', vol = .22, when = 0){
 }
 const fanfare = () => [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, .4, 'triangle', .25, i * .13));
 function level(){   // 말하는 동안에는 음악을 줄임
+  if (engine === 'el'){ if (mu){ mu.volume = voBusy ? .30 : .75; if (!db.set.music || held || !mu.dataset.on) mu.pause(); else if (mu.paused) mu.play().catch(() => {}); } return; }
   if (!musicGain) return; const g = musicGain.gain, t = ac.currentTime, on = musicNode && db.set.music; g.cancelScheduledValues(t);
   if (on && voiceEnd > t){ g.setTargetAtTime(.34, t, .05); g.setTargetAtTime(.8, voiceEnd, .15); } else g.setTargetAtTime(on ? .8 : 0, t, .1);
 }
@@ -237,10 +249,11 @@ const spoken = []; let turn = 0;
 /* 말하기: say(['하나', '목표 달성!']). queue를 켜면 앞말이 끝난 뒤에 이어서 말함 */
 async function say(parts, queue = false){
   parts = [].concat(parts).filter(Boolean); spoken.push(parts.join(' ')); if (!db.set.voice || !ac) return;
-  if (!queue){ turn++; voiceNodes.forEach(n => { try { n.stop(); } catch(e){} }); voiceNodes = []; voiceEnd = 0; }
+  if (!queue) quiet();
   const my = turn;
   try {
     const buf = await getClip('voice.mp3'); if (my !== turn) return;
+    if (engine === 'el'){ elInit(); for (const p of parts) if (VOICE[p]){ voUrl[p] ||= cut(buf, VOICE[p]); voList.push(p); } if (!voBusy) voNext(); return; }
     let t = Math.max(ac.currentTime + .02, voiceEnd);
     for (const p of parts){ const c = VOICE[p]; if (!c) continue; const n = ac.createBufferSource(); n.buffer = buf; n.connect(voiceGain); n.start(t, Math.max(0, c[0] - .01), c[1] + .06); voiceNodes.push(n); n.onended = () => { voiceNodes = voiceNodes.filter(x => x !== n); }; t += c[1] + .1; }
     voiceEnd = t; level();
@@ -250,6 +263,7 @@ async function say(parts, queue = false){
 }
 async function music(name){
   musicName = name || ''; if (!ac) return;
+  if (engine === 'el'){ elInit(); if (!name){ delete mu.dataset.on; mu.pause(); return; } if (mu.dataset.on !== name){ mu.src = url(`music_${name}.mp3`); mu.dataset.on = name; } mu.volume = voBusy ? .30 : .75; if (db.set.music) mu.play().then(() => { blocked = false; soundNote(); }).catch(e => { if (e?.name === 'NotAllowedError'){ blocked = true; soundNote(); } }); return; }
   if (musicNode){ const n = musicNode; musicNode = null; level(); setTimeout(() => { try { n.stop(); } catch(e){} }, 500); if (name) await new Promise(r => setTimeout(r, 550)); }
   if (!name) return;
   try {
@@ -257,11 +271,15 @@ async function music(name){
     const n = ac.createBufferSource(), L = LOOP[name]; n.buffer = buf; n.loop = true; n.loopStart = L * .5; n.loopEnd = L * 1.5; n.connect(musicGain); n.start(); musicNode = n; level();
   } catch(e){ console.error(e); }
 }
-async function soundTest(){
-  const m = $('msg'); audioOn(); db.set.voice = db.set.music = true; save(); if (m) m.textContent = '소리를 재생하는 중입니다';
-  try { await Promise.all([getClip('voice.mp3'), getClip('music_train.mp3')]); } catch(e){ if (m) m.textContent = `${e.message} 파일을 찾지 못했습니다. index.html과 같은 폴더에 올려주세요.`; return; }
-  await music('train'); await say('소리가 잘 들리나요?'); await say(['하나', '둘', '셋'], true); if (m) m.textContent = ac.state === 'running' ? '안 들리면 폰의 미디어 음량, 무음 모드, TV 음량을 확인해 주세요.' : '소리가 막혀 있습니다. 한 번 더 눌러 주세요.';
-  setTimeout(() => { if (screenName !== 'play') music(''); }, 6000);
+async function soundTest(round = 1){   // 안 들리면 다른 재생 방식으로 바꿔서 다시 들려줌
+  db.set.voice = db.set.music = true; save(); audioOn(); quiet(); await music(''); const w = ms => new Promise(r => setTimeout(r, ms));
+  try { await getClip('voice.mp3'); await music('train'); await w(300); await say(['소리가 잘 들리나요?', '하나', '둘', '셋']); } catch(e){ console.error(e); }
+  const stop = () => { quiet(); music(''); };
+  ask(`<b>소리가 들리나요?</b><br>${round === 1 ? '음악과 "소리가 잘 들리나요? 하나, 둘, 셋"이 나와야 해요.' : '다른 방식으로 다시 들려드리고 있어요.'}`, [['안 들려요', () => {
+    if (round === 1){ stop(); engine = engine === 'el' ? 'ctx' : 'el'; return soundTest(2); }
+    const st = `${VER} / ${engine} / ${ac ? ac.state : '없음'} / ${mu ? (mu.paused ? '멈춤' : '재생') + (mu.error ? ' 오류' + mu.error.code : '') : '없음'} / ${blocked ? '막힘' : '정상'}`; stop(); keepAlive?.pause(); engine = db.set.engine || (engine === 'el' ? 'ctx' : 'el');
+    ask(`<b>아래를 확인해 주세요</b><ol style="padding-left:1.3em;margin-top:6px"><li>재생 중인 다른 음악 앱을 꺼주세요</li><li>폰 옆 버튼으로 <b>미디어 음량</b>을 올려주세요</li><li>블루투스 이어폰이나 스피커가 연결됐는지 보세요</li><li>TV에 연결했다면 TV 음량을 올려주세요</li></ol><span class="note">상태: ${st}</span>`, [['닫기'], ['다시 듣기', () => soundTest(1), 'teal']]);
+  }], ['잘 들려요', () => { db.set.engine = engine; db.set.heard = true; save(); stop(); document.querySelectorAll('[data-sound]').forEach(b => b.classList.remove('hot')); }, 'teal']]);
 }
 
 /* ===================================================================
@@ -594,7 +612,7 @@ class Train {
   find(){ for (const ex of EXK) for (let set = 1; set <= this.sets; set++) for (const k of this.ks) if (db.acc[k].goal[ex] > 0 && this.d[k].s[ex] < set) return { ex, set, k }; return null; }
   turn(first){
     const o = this.find(); if (!o) return this.done(); const same = o.k === this.k, newEx = !first && o.ex !== this.ex, e = EX[o.ex];
-    Object.assign(this, o); this.a = db.acc[o.k]; this.n = this.d[o.k].p[o.ex]; this.ph = 'swap'; this.t = 0; this.wait = first ? 1 : same ? SET.restSame : SET.swapTime; this.cal = 0; this.ref = 0; this.st = 'up'; this.hold = 0; this.best = 0; this.live = 0; this.tip = ''; this.fresh = true; filt = null;
+    Object.assign(this, o); this.a = db.acc[o.k]; this.n = this.d[o.k].p[o.ex]; this.ph = 'swap'; this.t = 0; this.wait = first ? 7 : same ? SET.restSame : SET.swapTime; this.cal = 0; this.ref = 0; this.st = 'up'; this.hold = 0; this.best = 0; this.live = 0; this.tip = ''; this.fresh = true; filt = null;
     if (me !== actors[o.k]){ if (me) me.root.visible = false; me = actors[o.k]; me.dress('cas'); me.root.visible = true; me.x = undefined; }
     zoomIn = e.side ? 1.4 : 1; resize();
     say([newEx && '다음 운동으로 넘어가요', same && !first && !newEx && '잠깐 쉬었다가 다시 해요', ...(same ? [] : VOICE[this.a.name] ? [this.a.name, '차례예요'] : ['다음 차례예요']), e.name, this.sets > 1 && o.set === this.sets ? '마지막 세트예요' : ['', '첫', '두', '세', '네', '다섯'][o.set] + ' 번째 세트', (first || newEx || o.set === 1) && e.how], true);
@@ -689,7 +707,7 @@ function demoBody(now){
 const SC = ['home', 'family', 'goals', 'coupon', 'setup', 'ready', 'load']; const show = k => SC.forEach(s => $(s).hidden = s !== k);
 let pending = null;
 function home(){
-  run = null; music(''); turn++; voiceNodes.forEach(n => { try { n.stop(); } catch(e){} }); voiceEnd = 0; clearProps(); held = false; $('hold').className = ''; $('hold').textContent = '잠깐 멈춤'; $('hud').hidden = $('cam').hidden = $('exit').hidden = $('hold').hidden = $('skip').hidden = $('sound').hidden = true; video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null; screenName = 'home'; resize(); pose = null;
+  run = null; music(''); quiet(); clearProps(); held = false; $('hold').className = ''; $('hold').textContent = '잠깐 멈춤'; $('hud').hidden = $('cam').hidden = $('exit').hidden = $('hold').hidden = $('skip').hidden = $('sound').hidden = true; video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null; screenName = 'home'; resize(); pose = null;
   $('home').innerHTML = `<div class="top"><h1>우리집 운동장</h1><button data-go="setup">설정</button><button class="teal" data-go="coupon">가족 외식권 ${left()}장</button></div>
   <div class="cards"><button class="card" data-go="fire" style="background-image:url(${url('bg_fire.jpg')})"><b>소방관 출동</b><span>몸풀기 게임</span></button><button class="card" data-go="farm" style="background-image:url(${url('bg_farm.jpg')})"><b>사과 농장</b><span>몸풀기 게임</span></button><button class="card" data-go="family" style="background-image:url(${url('bg_room.jpg')})"><b>가족 홈트레이닝</b><span>다 함께 하고 외식권 받기</span></button></div><small id="ver">버전 ${VER}</small>`;
   show('home'); stage('room').then(() => { if (screenName === 'home') WHO.forEach((k, i) => { const a = actors[k]; if (a){ a.dress('cas'); a.root.visible = true; a.x = undefined; } }); }).catch(fail);
@@ -749,7 +767,7 @@ function ready(g){
   getClip('voice.mp3').catch(() => {}); getClip(`music_${g.train ? 'train' : g.name}.mp3`).catch(() => {});
   pending = g; const train = g.train, n = train ? '가족 홈트레이닝' : g.name === 'fire' ? '소방관 출동' : '사과 농장';
   const I1 = '<svg viewBox="0 0 92 66" fill="none" stroke="#ffd75a" stroke-width="3"><rect x="22" y="6" width="64" height="40" rx="3"/><path d="M42 54h24"/><rect x="4" y="32" width="26" height="15" rx="3" fill="#ffd75a" stroke="none"/><path d="M12 24a9 9 0 0 1 9-9"/></svg>', I2 = '<svg viewBox="0 0 92 66" fill="none" stroke="#ffd75a" stroke-width="3"><rect x="14" y="3" width="64" height="38" rx="3"/><rect x="27" y="39" width="38" height="21" rx="4" fill="#ffd75a" stroke="#14202b"/><circle cx="32.5" cy="49.5" r="2.4" fill="#14202b" stroke="none"/><path d="M12 63h68"/></svg>', I3 = '<svg viewBox="0 0 92 66" fill="none" stroke="#ffd75a" stroke-width="3" stroke-linecap="round"><rect x="3" y="28" width="20" height="13" rx="2" fill="#ffd75a" stroke="none"/><path d="M29 35h32M34 30l-5 5 5 5M56 30l5 5-5 5"/><circle cx="77" cy="13" r="6"/><path d="M77 20v20M77 25l-8 9M77 25l8 9M77 40l-7 18M77 40l7 18"/></svg>';
-  $('ready').innerHTML = `<div class="top"><button data-go="${train ? 'family' : 'home'}">← 뒤로</button><h1>${n}</h1><button data-sound="1">소리 들어보기</button><button data-start="demo">구경하기</button></div>
+  $('ready').innerHTML = `<div class="top"><button data-go="${train ? 'family' : 'home'}">← 뒤로</button><h1>${n}</h1><button data-sound="1" class="${db.set.heard ? '' : 'hot'}">소리 들어보기</button><button data-start="demo">구경하기</button></div>
   <div class="steps"><div>${I1}<b>1.</b> 폰 화면을<br>TV에 연결해요</div><div>${I2}<b>2.</b> 폰을 TV 앞에 가로로 세워요<br>(${facing === 'user' ? '화면이' : '뒷면 카메라가'} 나를 보게)</div><div>${I3}<b>3.</b> 세 걸음(2.5m) 물러나<br>온몸이 보이게 서요</div></div><div id="msg" role="status">${train ? '기다리는 가족은 카메라에 안 보이는 곳에 있어 주세요' : ''}</div>
   <div class="bot"><div class="chips">${train ? `<span>누가 할까요?</span>${WHO.map(k => `<button data-join="${k}" class="${g.train.includes(k) ? 'on' : ''}">${face(k)}${esc(db.acc[k].name)}</button>`).join('')}` : `<span>누가 할까요?</span>${WHO.map(k => `<button data-c="${k}" class="${db.set.char === k ? 'on' : ''}">${face(k)}${esc(db.acc[k].name)}</button>`).join('')}`}</div><button class="go big" data-start="cam">시작하기</button></div>`;
   show('ready');
@@ -785,7 +803,7 @@ document.addEventListener('click', e => {
   else if (d.sound) soundTest();
   else if (d.start) start(d.start === 'cam');
   else if (d.undo){ const u = db.use.find(u => u.id === d.undo); ask(`${md(u.date)} ${u.n}장 사용을 취소하고 외식권을 되돌릴까요?`, [['아니요'], ['되돌리기', () => { db.use = db.use.filter(x => x !== u); save(); coupon(); }, 'teal']]); }
-  else if (b.id === 'hold'){ held = !held; b.classList.toggle('on', held); b.textContent = held ? '계속하기' : '잠깐 멈춤'; if (ac) held ? ac.suspend() : ac.resume(); }
+  else if (b.id === 'hold'){ held = !held; b.classList.toggle('on', held); b.textContent = held ? '계속하기' : '잠깐 멈춤'; if (ac) held ? ac.suspend() : ac.resume(); if (engine === 'el'){ if (held) vo?.pause(); else if (voBusy) vo.play().catch(() => {}); level(); } }
   else if (b.id === 'skip'){ if (run instanceof Train && run.ph === 'swap') run.t = run.wait; b.hidden = true; }
   else if (b.id === 'exit'){ const t = run instanceof Train; home(); if (t) family(); }
   else if (b.id === 'bk'){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db)], { type: 'application/json' })); a.download = `family-gym-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
@@ -797,7 +815,7 @@ document.addEventListener('change', async e => {
   else if (d.goal){ const [k, x] = d.goal.split('|'); db.acc[k].goal[x] = clamp(parseInt(t.value) || 0, 0, 99); t.value = db.acc[k].goal[x]; save(); }
   else if (t.id === 'rf' && t.files[0]){ try { const s = JSON.parse(await t.files[0].text()); if (!WHO.every(k => s.acc?.[k]?.goal && s.acc[k].days && s.acc[k].ex && s.acc[k].start) || !Array.isArray(s.use)) throw 0; ask('지금 기록을 백업 내용으로 바꿀까요?', [['아니요'], ['바꾸기', () => { db = { ...blank(), ...s }; save(); setup(); }, 'teal']]); } catch(_){ ask('이 게임의 백업 파일이 아니에요.', [['확인']]); } t.value = ''; }
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ if (!held) ac?.resume?.(); if (run){ awake(); if (!demo) video.play().catch(() => {}); } } else ac?.suspend?.(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ if (!held) ac?.resume?.(); if (run){ awake(); if (!demo) video.play().catch(() => {}); } if (engine === 'el') level(); } else { ac?.suspend?.(); mu?.pause(); vo?.pause(); voBusy = false; voList = []; } });
 window.addEventListener('focus', () => { if (ac && !held && ac.state !== 'running') ac.resume().catch(() => {}); });
 function fail(e){ console.error(e); show('load'); $('load').textContent = /\.dat$/.test(e?.message) ? `${e.message} 파일을 찾지 못했습니다. index.html과 같은 폴더에 올려주세요.` : '화면을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.'; }
 
